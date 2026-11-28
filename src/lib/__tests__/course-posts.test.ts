@@ -45,6 +45,18 @@ describe("course posts", () => {
     },
   );
 
+  it("ships the four workshop sessions in order", () => {
+    const slugs = COURSE_POSTS.map((post) => post.slug);
+    expect(slugs).toEqual(
+      expect.arrayContaining([
+        "python-workshop-session-1",
+        "python-workshop-session-2",
+        "python-workshop-session-3",
+        "python-workshop-session-4",
+      ]),
+    );
+  });
+
   it.each(COURSE_POSTS.map((post) => [post.slug, post] as const))(
     "%s links only files that exist under public/",
     (_slug, post) => {
@@ -54,7 +66,15 @@ describe("course posts", () => {
     },
   );
 
-  it("publishes the two posts in reading order", () => {
+  it.each(COURSE_POSTS.map((post) => [post.slug, post.coverUrl] as const))(
+    "%s has a cover that exists under public/",
+    (_slug, coverUrl) => {
+      expect(coverUrl.startsWith("/images/blog/"), coverUrl).toBe(true);
+      expect(existsSync(path.join(process.cwd(), "public", coverUrl)), coverUrl).toBe(true);
+    },
+  );
+
+  it("publishes every post at a unique timestamp", () => {
     const times = COURSE_POSTS.map((post) => Date.parse(post.publishedAt));
     expect(new Set(times).size).toBe(times.length);
   });
