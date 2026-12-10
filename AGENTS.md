@@ -332,14 +332,26 @@ every preset and scenario.
 - Everything below the hero uses a hybrid `motion/react` architecture in
   `src/components/home-motion/` (`HomeMotionProvider` with `LazyMotion` + `domAnimation` +
   `MotionConfig reducedMotion="user"`) paired with structural/compositor helpers in
-  `src/app/home-motion.css`. This gives iOS Safari, Android Chrome, and desktop identical
-  spring-smoothed scroll scrubbing (`useScroll` + `useSpring`) and touch feedback (`TapInkBurst`,
-  `whileTap`) with zero idle battery drain.
+  `src/app/home-motion.css`. Scroll drives only the ambient layers (chapter drift, plates,
+  parallax); touch feedback comes from `TapInkBurst` + `whileTap`, with zero idle battery drain.
 - `HomeMotionProvider` wraps both `src/app/page.tsx` and `src/components/public-page-shell.tsx` so
   `SiteHeader` and `SiteFooter` work identically on `/`, `/blog`, `/track`, and `not-found`.
 - SEO & SSR invariant: never use `initial={{ opacity: 0 }}` on SSR-rendered content blocks
   (`ScrollCard`, `PrintedHeading`, `ScrollSection`); keep `overflow-x-clip` (never `overflow-hidden`)
   on scroll-tracked sections so `useScroll` and sticky elements never break.
+- Entrances play on time, not on scroll: `ScrollCard`, `ScrollRule`, `ScrollInvoiceGauge` and the
+  `PrintedHeading` words trigger once from `useInView({ once: true })` and animate to rest, so a
+  visitor who stops scrolling still sees every element arrive. Only `ScrollChapter`, `ScrollPlate`,
+  `ScrollDrift` and `ScrollShotWindow` stay scroll-linked, and none of them uses 3D transforms
+  (`rotateX`/`perspective`): `ScrollChapter`, `ScrollPlate` and a non-`local` `ScrollDrift` read the
+  section's single pair, while `ScrollDrift local` and `ScrollShotWindow` keep one small tracker of
+  their own. Every entrance's `animate` resolves to its rest state (also under reduced motion), so
+  nothing can rest at its start offset. Entrance thresholds stay low (`amount` ≤ 0.15) so motion
+  starts as the element touches the viewport instead of after 20 % of it is already visible.
+- Idle motion is CSS only in `src/app/home-motion.css`: `idleSway` on the brand mark, `idleFloat`
+  on the chapter wrapper and (≥48rem only) the hero blooms, `idleTilt` on the footer stamp. Loops are
+  transform-only, ride a wrapper rather than a motion element, and are cancelled under
+  `prefers-reduced-motion: reduce`.
 - `PrintedHeading` (`src/components/printed-heading.tsx`) splits on whitespace into `.press-word`
   inline-blocks scrubbed by scroll, keeping an `sr-only` copy of the sentence and literal spaces
   between words.

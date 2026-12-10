@@ -74,7 +74,7 @@ export const BrandMarkButton = ({
   size = "default",
   ...props
 }: BrandMarkButtonProps) => (
-  <span className='group/brand relative inline-flex'>
+  <span className='group/brand idle-sway relative inline-flex'>
     <Button
       size={size}
       variant={variant}

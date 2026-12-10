@@ -1,47 +1,39 @@
 "use client";
 
 import { Fragment, useRef } from "react";
-import {
-  m,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
+import { m, useInView, useReducedMotion } from "motion/react";
+
+const EASE_OUT_PRINT: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const WORD_REST = { y: 0, rotate: 0, scale: 1, opacity: 1 } as const;
 
 function KineticWord({
   word,
   index,
-  total,
-  progress,
+  inView,
   reduce,
 }: {
   word: string;
   index: number;
-  total: number;
-  progress: MotionValue<number>;
+  inView: boolean;
   reduce: boolean | null;
 }) {
-  const step = total > 1 ? 0.45 / total : 0;
-  const start = Math.min(0.55, index * step);
-  const end = Math.min(1, start + 0.52);
   const tilt = index % 2 === 0 ? 3.2 : -3.2;
-
-  const y = useTransform(progress, [start, end], [14, 0]);
-  const rotate = useTransform(progress, [start, end], [tilt, 0]);
-  const scale = useTransform(progress, [start, end], [1.08, 1]);
-  const opacity = useTransform(progress, [start, end], [0.5, 1]);
 
   return (
     <m.span
       aria-hidden
       className="press-word inline-block"
-      style={
+      initial={
         reduce
-          ? { y: 0, rotate: 0, scale: 1, opacity: 1 }
-          : { y, rotate, scale, opacity }
+          ? WORD_REST
+          : { y: 14, rotate: tilt, scale: 1.08, opacity: 0.5 }
       }
+      animate={inView || reduce ? WORD_REST : undefined}
+      transition={{
+        duration: 0.5,
+        delay: Math.min(0.32, index * 0.035),
+        ease: EASE_OUT_PRINT,
+      }}
     >
       {word}
     </m.span>
@@ -49,7 +41,13 @@ function KineticWord({
 }
 
 /**
- * A heading that prints word by word directly under the visitor's scroll.
+ * A heading that prints word by word when it enters the viewport.
+ *
+ * The stagger runs on time (`useInView({ once: true })` + `animate`), so the
+ * sentence always finishes even when the visitor stops scrolling. `animate`
+ * always resolves to the rest state, so a word can never stay half printed. Words never
+ * start invisible (the first frame stays at half opacity), so the SSR markup is
+ * readable for SEO and no-JS.
  *
  * Keeps an `sr-only` copy of the full sentence for screen readers and SEO,
  * and preserves literal spaces between words so line wrapping matches plain text.
@@ -63,17 +61,8 @@ export function PrintedHeading({
 }) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const reduce = useReducedMotion();
+  const inView = useInView(ref, { once: true, amount: 0.08 });
   const words = text.split(/\s+/).filter(Boolean);
-
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start 96%", "start 62%"],
-  });
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 170,
-    damping: 24,
-    mass: 0.4,
-  });
 
   return (
     <span ref={ref} className={className}>
@@ -83,8 +72,7 @@ export function PrintedHeading({
           <KineticWord
             word={word}
             index={index}
-            total={words.length}
-            progress={smooth}
+            inView={inView}
             reduce={reduce}
           />
           {index < words.length - 1 ? " " : null}

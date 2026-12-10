@@ -12,8 +12,9 @@
      • no `filter`, no `backdrop-filter`, no `mix-blend-mode` on anything that
        moves — a blurred 26rem layer re-rasterises every frame on a mid-range
        phone, which is what made this page crawl
-     • no infinite animation: the paper is still until the press runs, and
-       still again once it has
+     • the press runs once and stops. The only loop on the bed is the slow
+       bloom breathe in `home-motion.css`, and it starts at 48rem only, on the
+       bloom's inner (non-parallax) span, so a phone keeps the still sheet
      • only transform / opacity / translate / scale / rotate (plus one tiny
        stroke draw) — the compositor owns every moving layer
      • the resting state is the finished sheet, so reduced motion, a no-JS

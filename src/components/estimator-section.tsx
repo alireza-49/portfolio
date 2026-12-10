@@ -66,6 +66,15 @@ function toPersianDigits(value: string | number) {
     .replace(/\./g, "٫");
 }
 
+/**
+ * The checked-state pop has three keyframes (1 → 1.02 → 1), and `motion` cannot
+ * run that on a spring. It plays as a short tween; `whileTap` keeps the spring.
+ */
+const POP_TWEEN = {
+  duration: 0.26,
+  ease: [0.34, 1.56, 0.64, 1] as [number, number, number, number],
+};
+
 export function EstimatorSection({ config }: { config: EstimatorConfig }) {
   const reduce = useReducedMotion();
   const configRef = useRef<HTMLDivElement | null>(null);
@@ -169,7 +178,7 @@ export function EstimatorSection({ config }: { config: EstimatorConfig }) {
                           whileTap={reduce ? undefined : { scale: 0.96 }}
                           animate={
                             checked && !reduce
-                              ? { scale: [1, 1.02, 1] }
+                              ? { scale: [1, 1.02, 1], transition: POP_TWEEN }
                               : undefined
                           }
                           transition={{
@@ -231,7 +240,7 @@ export function EstimatorSection({ config }: { config: EstimatorConfig }) {
                             whileTap={reduce ? undefined : { scale: 0.96 }}
                             animate={
                               checked && !reduce
-                                ? { scale: [1, 1.02, 1] }
+                                ? { scale: [1, 1.02, 1], transition: POP_TWEEN }
                                 : undefined
                             }
                             transition={{
@@ -303,7 +312,7 @@ export function EstimatorSection({ config }: { config: EstimatorConfig }) {
                             whileTap={reduce ? undefined : { scale: 0.96 }}
                             animate={
                               checked && !reduce
-                                ? { scale: [1, 1.02, 1] }
+                                ? { scale: [1, 1.02, 1], transition: POP_TWEEN }
                                 : undefined
                             }
                             transition={{

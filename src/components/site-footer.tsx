@@ -66,7 +66,7 @@ export function SiteFooter() {
         <ScrollDrift x={[-24, 24]} y={[0, 0]}>
           <div className='mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-xs md:flex-row'>
             <div className='flex w-full items-center justify-center gap-3 md:w-auto md:justify-start'>
-              <span className='riso-stamp flex max-w-full items-center justify-center gap-x-2 gap-y-0.5 bg-paper px-3.5 py-1.5 text-center text-[0.75rem] leading-snug shadow-sm md:py-1 md:text-[0.6875rem] md:whitespace-nowrap'>
+              <span className='riso-stamp idle-tilt flex max-w-full items-center justify-center gap-x-2 gap-y-0.5 bg-paper px-3.5 py-1.5 text-center text-[0.75rem] leading-snug shadow-sm md:py-1 md:text-[0.6875rem] md:whitespace-nowrap'>
                 <span className='relative flex h-2 w-2 shrink-0'>
                   <span className='live-ink live-ink-halo absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-craft opacity-75' />
                   <span className='relative inline-flex h-2 w-2 rounded-full bg-teal-craft' />

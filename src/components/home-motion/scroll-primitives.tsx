@@ -10,6 +10,7 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type Ref,
 } from "react";
 import {
   animate,
@@ -26,24 +27,23 @@ import {
 import { cn } from "cn";
 
 type SectionScrollValue = {
-  progress: MotionValue<number>;
   smooth: MotionValue<number>;
 };
 
 const SectionScrollContext = createContext<SectionScrollValue | null>(null);
 
 const SECTION_SPRING = { stiffness: 140, damping: 24, mass: 0.4 } as const;
-const CARD_SPRING = { stiffness: 160, damping: 24, mass: 0.45 } as const;
+const CARD_SPRING = { stiffness: 200, damping: 26, mass: 0.35 } as const;
 const TAP_SPRING = { type: "spring", stiffness: 500, damping: 28 } as const;
 const REST_TRANSFORM = { x: 0, y: 0, rotate: 0, scale: 1 } as const;
 const REST_CARD_STYLE = {
   x: 0,
   y: 0,
   rotate: 0,
-  rotateX: 0,
   scale: 1,
   opacity: 1,
 } as const;
+const EASE_OUT_PRINT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 const PERSIAN_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"] as const;
 
@@ -61,9 +61,10 @@ export function useSectionScroll() {
  * Section-level scroll tracker.
  *
  * Runs a single `useScroll` + `useSpring` per section and shares it via
- * context so background chapter words, plates, and rules scrub together with
- * zero redundant scroll observers. Uses `overflow-x-clip` (never `overflow: hidden`)
- * so scroll measurements and sticky descendants stay intact.
+ * context so the ambient layers (chapter word, plates, drift) move together
+ * with zero redundant scroll observers. Entrances never read it: they play on
+ * time from `useInView`. Uses `overflow-x-clip` (never `overflow: hidden`) so
+ * scroll measurements and sticky descendants stay intact.
  */
 export function ScrollSection({
   id,
@@ -86,7 +87,7 @@ export function ScrollSection({
   const Tag = as === "footer" ? m.footer : m.section;
 
   return (
-    <SectionScrollContext.Provider value={{ progress: scrollYProgress, smooth }}>
+    <SectionScrollContext.Provider value={{ smooth }}>
       <Tag
         ref={ref as never}
         id={id}
@@ -149,27 +150,27 @@ export function ScrollPlate({ className }: { className?: string }) {
 }
 
 /**
- * Coral ink rule or heading registration sweep driven by the parent section's scroll.
+ * Coral ink rule or heading registration sweep, printed once on view entry.
  */
 export function ScrollRule({ variant = "top" }: { variant?: "top" | "reg" }) {
-  const section = useSectionScroll();
+  const ref = useRef<HTMLSpanElement | null>(null);
   const reduce = useReducedMotion();
-  const fallback = useMotionValue(1);
-  const source = section?.smooth ?? fallback;
-
-  const scaleX = useTransform(source, [0.04, 0.24], [0, 1]);
-  const bandX = useTransform(source, [0.05, 0.45], ["100%", "-100%"]);
-  const bandOpacity = useTransform(source, [0.05, 0.12, 0.38, 0.45], [0, 1, 1, 0]);
+  const inView = useInView(ref, { once: true, amount: 0.1 });
 
   if (variant === "reg") {
     return (
-      <span aria-hidden className="press-reg">
+      <span ref={ref} aria-hidden className="press-reg">
         <m.span
           className="press-reg__band"
-          style={
-            reduce || !section
-              ? { x: "0%", opacity: 0 }
-              : { x: bandX, opacity: bandOpacity }
+          initial={reduce ? { opacity: 0 } : { x: "100%", opacity: 0 }}
+          animate={
+            inView && !reduce
+              ? {
+                  x: ["100%", "-100%"],
+                  opacity: [0, 1, 1, 0],
+                  transition: { duration: 0.9, ease: EASE_OUT_PRINT },
+                }
+              : undefined
           }
         />
       </span>
@@ -178,12 +179,16 @@ export function ScrollRule({ variant = "top" }: { variant?: "top" | "reg" }) {
 
   return (
     <m.span
+      ref={ref}
       aria-hidden
       className="press-rule"
-      style={reduce || !section ? { scaleX: 1 } : { scaleX }}
+      initial={reduce ? { scaleX: 1 } : { scaleX: 0 }}
+      animate={inView || reduce ? { scaleX: 1 } : undefined}
+      transition={{ duration: 0.6, ease: EASE_OUT_PRINT }}
     />
   );
 }
+
 
 export type ScrollCardVariant =
   | "tilt-odd"
@@ -193,7 +198,12 @@ export type ScrollCardVariant =
   | "soft";
 
 /**
- * Scroll-scrubbed card entrance with 3D tilt-to-flat and optional touch press.
+ * Card entrance that plays on time once the card enters the viewport, plus an
+ * optional touch press.
+ *
+ * The animation is not tied to scroll position, so it finishes even when the
+ * visitor stops scrolling. `animate` always resolves to the rest state (even
+ * under reduced motion), so a card can never stay at its start offset.
  *
  * Never starts at `opacity: 0` so SSR HTML, Googlebot, and slow hydration
  * always see readable content with zero CLS.
@@ -213,19 +223,9 @@ export function ScrollCard({
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const reduce = useReducedMotion();
-  const endEdge =
-    variant === "featured" || variant === "sheet" ? "start 22%" : "start 30%";
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start 96%", endEdge],
-  });
-  const smooth = useSpring(scrollYProgress, CARD_SPRING);
+  const inView = useInView(ref, { once: true, amount: 0.05 });
 
-  const start = Math.min(0.32, delay * 0.1);
-  const end = Math.min(1, 0.86 + delay * 0.04);
-
-  const xFrom =
-    variant === "tilt-odd" ? 32 : variant === "tilt-even" ? -32 : 0;
+  const xFrom = variant === "tilt-odd" ? 32 : variant === "tilt-even" ? -32 : 0;
   const yFrom =
     variant === "featured"
       ? 64
@@ -242,14 +242,6 @@ export function ScrollCard({
         : variant === "sheet"
           ? -2.2
           : 0;
-  const rotateXFrom =
-    variant === "featured"
-      ? 10
-      : variant === "tilt-odd" || variant === "tilt-even"
-        ? 8
-        : variant === "sheet"
-          ? 6
-          : 0;
   const scaleFrom =
     variant === "featured"
       ? 0.89
@@ -259,32 +251,36 @@ export function ScrollCard({
           ? 0.95
           : 0.88;
 
-  const x = useTransform(smooth, [start, end], [xFrom, 0]);
-  const y = useTransform(smooth, [start, end], [yFrom, 0]);
-  const rotate = useTransform(smooth, [start, end], [rotateFrom, 0]);
-  const rotateX = useTransform(smooth, [start, end], [rotateXFrom, 0]);
-  const scale = useTransform(smooth, [start, end], [scaleFrom, 1]);
-  const opacity = useTransform(smooth, [start, end], [0.92, 1]);
-
   return (
     <m.div
       ref={ref}
       className={className}
-      style={
+      initial={
         reduce
           ? REST_CARD_STYLE
           : {
-              x,
-              y,
-              rotate,
-              rotateX,
-              scale,
-              opacity,
-              transformPerspective: 1000,
+              x: xFrom,
+              y: yFrom,
+              rotate: rotateFrom,
+              scale: scaleFrom,
+              opacity: 0.86,
             }
       }
+      animate={
+        inView || reduce
+          ? {
+              ...REST_CARD_STYLE,
+              transition: {
+                ...CARD_SPRING,
+                delay: Math.min(0.08, delay * 0.06),
+              },
+            }
+          : undefined
+      }
       whileTap={
-        interactive && !reduce ? { scale: 0.97, x: 2, y: 2 } : undefined
+        interactive && !reduce
+          ? { scale: 0.97, x: 2, y: 2, transition: TAP_SPRING }
+          : undefined
       }
       transition={TAP_SPRING}
     >
@@ -293,8 +289,90 @@ export function ScrollCard({
   );
 }
 
+type DriftRange = {
+  yRange: [number, number];
+  xRange: [number, number];
+  rotateRange: [number, number];
+  scaleRange: [number, number];
+};
+
+/**
+ * One drift layer: maps a single motion value onto the four transforms.
+ *
+ * Both drift paths render this same element with the same class and style, so a
+ * drift fed by the section tracker looks exactly like one with its own tracker.
+ */
+function DriftLayer({
+  source,
+  className,
+  children,
+  elementRef,
+  yRange,
+  xRange,
+  rotateRange,
+  scaleRange,
+}: DriftRange & {
+  source: MotionValue<number>;
+  className?: string;
+  children?: ReactNode;
+  elementRef?: Ref<HTMLDivElement>;
+}) {
+  const reduce = useReducedMotion();
+  const y = useTransform(source, [0, 1], yRange);
+  const x = useTransform(source, [0, 1], xRange);
+  const rotate = useTransform(source, [0, 1], rotateRange);
+  const scale = useTransform(source, [0, 1], scaleRange);
+
+  return (
+    <m.div
+      ref={elementRef}
+      className={className}
+      style={reduce ? REST_TRANSFORM : { y, x, rotate, scale }}
+    >
+      {children}
+    </m.div>
+  );
+}
+
+/**
+ * A drift with its own tracker, for a `local` drift or one that sits outside a
+ * `ScrollSection`. Only this path pays for a `useScroll` + `useSpring`.
+ */
+function TrackedDrift({
+  className,
+  children,
+  yRange,
+  xRange,
+  rotateRange,
+  scaleRange,
+}: DriftRange & { className?: string; children?: ReactNode }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const smooth = useSpring(scrollYProgress, SECTION_SPRING);
+
+  return (
+    <DriftLayer
+      elementRef={ref}
+      source={smooth}
+      className={className}
+      yRange={yRange}
+      xRange={xRange}
+      rotateRange={rotateRange}
+      scaleRange={scaleRange}
+    >
+      {children}
+    </DriftLayer>
+  );
+}
+
 /**
  * Continuous scroll-linked drift for blobs, floating inset previews, badges, and tickers.
+ *
+ * Inside a `ScrollSection` it rides that section's single tracker, so the home
+ * page opens no extra scroll listener per drift. `local` forces its own.
  */
 export function ScrollDrift({
   children,
@@ -313,29 +391,21 @@ export function ScrollDrift({
   scale?: [number, number];
   local?: boolean;
 }) {
-  const ref = useRef<HTMLDivElement | null>(null);
   const section = useSectionScroll();
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const localSmooth = useSpring(scrollYProgress, SECTION_SPRING);
-  const source = local || !section ? localSmooth : section.smooth;
+  const ranges = { yRange, xRange, rotateRange, scaleRange };
 
-  const y = useTransform(source, [0, 1], yRange);
-  const x = useTransform(source, [0, 1], xRange);
-  const rotate = useTransform(source, [0, 1], rotateRange);
-  const scale = useTransform(source, [0, 1], scaleRange);
+  if (local || !section) {
+    return (
+      <TrackedDrift className={className} {...ranges}>
+        {children}
+      </TrackedDrift>
+    );
+  }
 
   return (
-    <m.div
-      ref={ref}
-      className={className}
-      style={reduce ? REST_TRANSFORM : { y, x, rotate, scale }}
-    >
+    <DriftLayer source={section.smooth} className={className} {...ranges}>
       {children}
-    </m.div>
+    </DriftLayer>
   );
 }
 
@@ -352,21 +422,19 @@ export function ScrollShotWindow({
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const reduce = useReducedMotion();
-  const inView = useInView(ref, { once: true, amount: 0.3 });
+  const inView = useInView(ref, { once: true, amount: 0.1 });
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
-  const smooth = useSpring(scrollYProgress, SECTION_SPRING);
 
-  const y = useTransform(smooth, [0, 1], [-14, 14]);
-  const scale = useTransform(smooth, [0, 0.5, 1], [1.12, 1.04, 1.0]);
+  const y = useTransform(scrollYProgress, [0, 1], [-14, 14]);
 
   return (
     <div ref={ref} className={cn("press-shot relative overflow-clip", className)}>
       <m.div
         className="relative size-full"
-        style={reduce ? REST_TRANSFORM : { y, scale }}
+        style={reduce ? REST_TRANSFORM : { y }}
       >
         {children}
       </m.div>
@@ -415,7 +483,7 @@ export function ScrollStamp({
 }) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const reduce = useReducedMotion();
-  const inView = useInView(ref, { once: true, amount: 0.35 });
+  const inView = useInView(ref, { once: true, amount: 0.1 });
 
   return (
     <m.span
@@ -453,7 +521,7 @@ export function ScrollPop({
 }) {
   const ref = useRef<HTMLElement | null>(null);
   const reduce = useReducedMotion();
-  const inView = useInView(ref, { once: true, amount: 0.25 });
+  const inView = useInView(ref, { once: true, amount: 0.1 });
   const Tag = as === "li" ? m.li : as === "span" ? m.span : m.div;
 
   return (
@@ -471,7 +539,7 @@ export function ScrollPop({
       }
       transition={{
         duration: 0.42,
-        delay: Math.min(0.35, delay * 0.05),
+        delay: Math.min(0.2, delay * 0.05),
         ease: [0.34, 1.56, 0.64, 1],
       }}
     >
@@ -481,22 +549,20 @@ export function ScrollPop({
 }
 
 /**
- * Scroll-driven vertical gauge fill and highlighter strike for the estimator invoice.
+ * Vertical gauge fill for the estimator invoice, filled once on view entry.
  */
 export function ScrollInvoiceGauge() {
   const ref = useRef<HTMLSpanElement | null>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start 92%", "center 52%"],
-  });
-  const scaleY = useSpring(scrollYProgress, CARD_SPRING);
+  const inView = useInView(ref, { once: true, amount: 0.15 });
 
   return (
     <span ref={ref} aria-hidden className="press-gauge">
       <m.span
         className="press-gauge__fill"
-        style={reduce ? { scaleY: 1 } : { scaleY }}
+        initial={reduce ? { scaleY: 1 } : { scaleY: 0 }}
+        animate={inView || reduce ? { scaleY: 1 } : undefined}
+        transition={{ duration: 0.7, ease: EASE_OUT_PRINT }}
       />
     </span>
   );
@@ -505,7 +571,7 @@ export function ScrollInvoiceGauge() {
 export function ScrollHighlightInk({ pulseKey }: { pulseKey: string | number }) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const reduce = useReducedMotion();
-  const inView = useInView(ref, { once: true, amount: 0.4 });
+  const inView = useInView(ref, { once: true, amount: 0.15 });
 
   return (
     <m.span

@@ -3,8 +3,10 @@
 
    The hero (`hero.css`) stays CSS-first for instant LCP. Everything below the
    hero is driven by `motion/react` (`src/components/home-motion/`) so iOS
-   Safari, Android Chrome, and desktop share identical spring-smoothed scroll
-   scrubbing and touch feedback.
+   Safari, Android Chrome, and desktop share the same spring-smoothed ambient
+   motion and touch feedback. Entrances play on time from the viewport, not on
+   scroll progress. A few very slow idle loops (`idleSway`, `idleFloat`,
+   `idleFloatWide`, `idleTilt`) keep the sheet alive while nobody scrolls.
 
    This stylesheet owns the resting geometry, compositor-only tap burst
    keyframes, and reduced-motion fallbacks.
@@ -216,5 +218,92 @@
   .tap-ink-dot {
     animation: none !important;
     opacity: 0;
+  }
+}
+
+/* ----------------------------------------------------------------- idle ink */
+
+/* Small, slow loops that keep the sheet alive while nobody scrolls. CSS only,
+   transform only, no JS tick. The chapter word sits on its wrapper, never on
+   the motion span (`--word`), so an idle loop and the scroll transform never
+   fight over one `transform`. Every loop is cancelled under reduced motion. */
+
+@keyframes idleSway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg) scale(1);
+  }
+  50% {
+    transform: rotate(1.2deg) scale(1.015);
+  }
+}
+
+/* Animates the independent `translate` property, not `transform`: the blooms
+   already own a `transform` (pointer/scroll depth) and a print animation, so a
+   transform loop here would be the one that never runs. */
+@keyframes idleFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes idleFloatWide {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes idleTilt {
+  0%,
+  100% {
+    transform: rotate(-0.8deg);
+  }
+  50% {
+    transform: rotate(0.8deg);
+  }
+}
+
+.idle-sway {
+  animation: idleSway 9s ease-in-out infinite;
+}
+
+.idle-tilt {
+  animation: idleTilt 14s ease-in-out infinite;
+}
+
+.press-chapter {
+  animation: idleFloatWide 22s ease-in-out infinite;
+}
+
+/* The blooms are lit paper, not a status light: they breathe only on a wide
+   screen, where the compositor has room. A phone keeps the still sheet. */
+@media (min-width: 48rem) {
+  .hero-bloom--mustard {
+    animation: idleFloat 20s ease-in-out infinite;
+  }
+
+  .hero-bloom--coral {
+    animation: idleFloat 26s ease-in-out 3s infinite;
+  }
+
+  .hero-bloom--teal {
+    animation: idleFloat 32s ease-in-out 6s infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idle-sway,
+  .idle-tilt,
+  .press-chapter,
+  .hero-bloom {
+    animation: none !important;
   }
 }
