@@ -311,6 +311,55 @@ every preset and scenario.
   off (`isAnimationActive={false}`); they render empty paths in prerender, so use the CSS fade/draw
   classes instead.
 
+### Home hero
+
+- The hero entrance stays CSS-first in `src/app/hero.css`: every beat is keyed off `--hero-at`
+  with no `opacity: 0` SSR trap so LCP paints immediately without waiting on JS hydration.
+- Numbers that animate are CSS counters (`@property --hero-score` + `@counter-style hero-figure`
+  + `counter-reset` in `hero.css`), with an `sr-only` copy for assistive tech.
+- `prefers-reduced-motion` keeps the end state (ink at `opacity: 1`, gauge at its real offset,
+  signature drawn) — never a transition-only substitute that leaves text invisible.
+- Below `48rem` the spec sheet starts paused (`.hero-sheet[data-print]`) and prints when an
+  `IntersectionObserver` sets `data-print="in"`; the pause rule is scoped to `scripting: enabled` so
+  a no-JS phone still gets the finished sheet. Delivery plan bars, barcode, and `.hero-signature-path`
+  stay visible on mobile too.
+- Mobile hero: both CTAs clear the `844` fold; keep the promise grid 2×2, tap targets ≥40px,
+  amplified `--hero-sy` scroll parallax via `useHeroMotion`, and avoid `requestAnimationFrame` per
+  frame on touch (`custom-cursor` is gated to fine pointers).
+
+### Home scroll print
+
+- Everything below the hero uses a hybrid `motion/react` architecture in
+  `src/components/home-motion/` (`HomeMotionProvider` with `LazyMotion` + `domAnimation` +
+  `MotionConfig reducedMotion="user"`) paired with structural/compositor helpers in
+  `src/app/home-motion.css`. Scroll drives only the ambient layers (chapter drift, plates,
+  parallax); touch feedback comes from `TapInkBurst` + `whileTap`, with zero idle battery drain.
+- `HomeMotionProvider` wraps both `src/app/page.tsx` and `src/components/public-page-shell.tsx` so
+  `SiteHeader` and `SiteFooter` work identically on `/`, `/blog`, `/track`, and `not-found`.
+- SEO & SSR invariant: never use `initial={{ opacity: 0 }}` on SSR-rendered content blocks
+  (`ScrollCard`, `PrintedHeading`, `ScrollSection`); keep `overflow-x-clip` (never `overflow-hidden`)
+  on scroll-tracked sections so `useScroll` and sticky elements never break.
+- Entrances play on time, not on scroll: `ScrollCard`, `ScrollRule`, `ScrollInvoiceGauge` and the
+  `PrintedHeading` words trigger once from `useInView({ once: true })` and animate to rest, so a
+  visitor who stops scrolling still sees every element arrive. Only `ScrollChapter`, `ScrollPlate`,
+  `ScrollDrift` and `ScrollShotWindow` stay scroll-linked, and none of them uses 3D transforms
+  (`rotateX`/`perspective`): `ScrollChapter`, `ScrollPlate` and a non-`local` `ScrollDrift` read the
+  section's single pair, while `ScrollDrift local` and `ScrollShotWindow` keep one small tracker of
+  their own. Every entrance's `animate` resolves to its rest state (also under reduced motion), so
+  nothing can rest at its start offset. Entrance thresholds stay low (`amount` ≤ 0.15) so motion
+  starts as the element touches the viewport instead of after 20 % of it is already visible.
+- Idle motion is CSS only in `src/app/home-motion.css`: `idleSway` on the brand mark, `idleFloat`
+  on the chapter wrapper and (≥48rem only) the hero blooms, `idleTilt` on the footer stamp. Loops are
+  transform-only, ride a wrapper rather than a motion element, and are cancelled under
+  `prefers-reduced-motion: reduce`.
+- `PrintedHeading` (`src/components/printed-heading.tsx`) splits on whitespace into `.press-word`
+  inline-blocks scrubbed by scroll, keeping an `sr-only` copy of the sentence and literal spaces
+  between words.
+- `src/components/__tests__/home-motion.test.ts` and `home-motion-ssr.test.ts` enforce the
+  compositor-only keyframe, `reducedMotion="user"`, `overflow-x-clip`, and no-`opacity: 0` SSR
+  contracts. `globals.css` scopes `.craft-card:hover` / `.craft-btn:hover` to `@media (hover: hover)`
+  and suppresses infinite `.animate-ping` / `.animate-pulse` on `@media (hover: none)`.
+
 ### Type, language and hand-off
 
 - Studio typefaces are the raw files in `public/fonts`: declare them in `src/app/create/fonts.css`
@@ -361,3 +410,11 @@ every preset and scenario.
 npx tsc --noEmit && npx eslint src && npm test && npm run build
 npm run db:setup   # once per database (reads DATABASE_URL)
 ```
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

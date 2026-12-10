@@ -1,4 +1,11 @@
+import Link from "next/link";
 import { BrandMarkButton } from "@/components/brand-mark";
+import {
+  ScrollCard,
+  ScrollDrift,
+  ScrollSection,
+  TapInkBurst,
+} from "@/components/home-motion/scroll-primitives";
 import { ArrowLeft, Leaf, Mail, MessageCircle, Send } from "lucide-react";
 
 const QUICK_LINKS = [
@@ -51,44 +58,53 @@ const FOOTER_PILLARS = [
 
 export function SiteFooter() {
   return (
-    <footer className='w-full border-t-[2.5px] border-indigo-ink bg-paper'>
-      <div className='border-b-[2.5px] border-indigo-ink bg-paper-dim/80 px-4 py-3 sm:px-8 sm:py-3.5'>
-        <div className='mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-xs md:flex-row'>
-          <div className='flex w-full items-center justify-center gap-3 md:w-auto md:justify-start'>
-            <span className='riso-stamp flex max-w-full items-center justify-center gap-x-2 gap-y-0.5 bg-paper px-3.5 py-1.5 text-center text-[0.75rem] leading-snug shadow-sm md:py-1 md:text-[0.6875rem] md:whitespace-nowrap'>
-              <span className='relative flex h-2 w-2 shrink-0'>
-                <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-craft opacity-75' />
-                <span className='relative inline-flex h-2 w-2 rounded-full bg-teal-craft' />
-              </span>
-              <strong className='font-bold text-indigo-ink'>پذیرش باز:</strong>
-              <span>برای پروژه‌های تازه جا هست</span>
-            </span>
-            <span className='hidden shrink-0 font-mono text-[0.6875rem] whitespace-nowrap text-indigo-light md:inline-block'>
-              CRAFT STUDIO — TEHRAN
-            </span>
-          </div>
-
-          <div
-            className='hidden flex-wrap items-center justify-center gap-2 font-mono text-[0.6875rem] font-bold text-indigo-ink/80 lg:flex'
-            dir='ltr'
-          >
-            {FOOTER_PILLARS.map((pillar, index) => (
-              <span key={pillar.label} className='flex items-center gap-2'>
-                {index > 0 ? <span>✦</span> : null}
-                <span
-                  className={`rounded border border-indigo-ink/20 bg-paper px-2 py-0.5 ${pillar.tone}`}
-                >
-                  {pillar.label}
+    <ScrollSection
+      as='footer'
+      className='w-full border-t-[2.5px] border-indigo-ink bg-paper'
+    >
+      <div className='overflow-clip border-b-[2.5px] border-indigo-ink bg-paper-dim/80 px-4 py-3 sm:px-8 sm:py-3.5'>
+        <ScrollDrift x={[-24, 24]} y={[0, 0]}>
+          <div className='mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-xs md:flex-row'>
+            <div className='flex w-full items-center justify-center gap-3 md:w-auto md:justify-start'>
+              <span className='riso-stamp idle-tilt flex max-w-full items-center justify-center gap-x-2 gap-y-0.5 bg-paper px-3.5 py-1.5 text-center text-[0.75rem] leading-snug shadow-sm md:py-1 md:text-[0.6875rem] md:whitespace-nowrap'>
+                <span className='relative flex h-2 w-2 shrink-0'>
+                  <span className='live-ink live-ink-halo absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-craft opacity-75' />
+                  <span className='relative inline-flex h-2 w-2 rounded-full bg-teal-craft' />
                 </span>
+                <strong className='font-bold text-indigo-ink'>پذیرش باز:</strong>
+                <span>برای پروژه‌های تازه جا هست</span>
               </span>
-            ))}
+              <span className='hidden shrink-0 font-mono text-[0.6875rem] whitespace-nowrap text-indigo-light md:inline-block'>
+                CRAFT STUDIO — TEHRAN
+              </span>
+            </div>
+
+            <div
+              className='hidden flex-wrap items-center justify-center gap-2 font-mono text-[0.6875rem] font-bold text-indigo-ink/80 lg:flex'
+              dir='ltr'
+            >
+              {FOOTER_PILLARS.map((pillar, index) => (
+                <span key={pillar.label} className='flex items-center gap-2'>
+                  {index > 0 ? <span>✦</span> : null}
+                  <span
+                    className={`rounded border border-indigo-ink/20 bg-paper px-2 py-0.5 ${pillar.tone}`}
+                  >
+                    {pillar.label}
+                  </span>
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
+        </ScrollDrift>
       </div>
 
       <div className='mx-auto max-w-7xl px-4 pt-9 pb-8 sm:px-8 sm:pt-12 sm:pb-10'>
         <div className='grid grid-cols-1 gap-7 md:grid-cols-2 md:gap-8 lg:grid-cols-12 lg:gap-10'>
-          <div className='flex flex-col gap-4 text-right lg:col-span-4'>
+          <ScrollCard
+            variant='soft'
+            delay={0}
+            className='flex flex-col gap-4 text-right lg:col-span-4'
+          >
             <div className='flex items-center gap-3'>
               <BrandMarkButton
                 aria-label='وب دیزاین فیل'
@@ -123,9 +139,13 @@ export function SiteFooter() {
                 </span>
               ))}
             </div>
-          </div>
+          </ScrollCard>
 
-          <div className='flex flex-col gap-3 text-right lg:col-span-3'>
+          <ScrollCard
+            variant='soft'
+            delay={1}
+            className='flex flex-col gap-3 text-right lg:col-span-3'
+          >
             <div className='flex items-center gap-2 border-b border-indigo-ink/20 pb-1'>
               <span className='inline-block h-2 w-2 rounded-full bg-coral' />
               <span className='text-sm font-bold text-indigo-ink'>
@@ -135,19 +155,23 @@ export function SiteFooter() {
             <ul className='grid grid-cols-2 gap-x-4 gap-y-2.5 pt-1 text-[0.8125rem] font-bold text-indigo-ink/80 md:grid-cols-1 md:text-xs lg:text-[0.8125rem]'>
               {QUICK_LINKS.map((link) => (
                 <li key={link.href}>
-                  <a
+                  <Link
                     href={link.href}
-                    className='flex items-start gap-1.5 transition-colors hover:text-coral'
+                    className='flex min-h-9 items-center gap-1.5 py-1 transition-colors hover:text-coral'
                   >
                     <ArrowLeft className='size-3.5 text-coral' />
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </ScrollCard>
 
-          <div className='flex flex-col gap-3 text-right lg:col-span-2'>
+          <ScrollCard
+            variant='soft'
+            delay={2}
+            className='flex flex-col gap-3 text-right lg:col-span-2'
+          >
             <div className='flex items-center gap-2 border-b border-indigo-ink/20 pb-1'>
               <span className='inline-block h-2 w-2 rounded-full bg-teal-craft' />
               <span className='text-sm font-bold text-indigo-ink'>
@@ -195,10 +219,16 @@ export function SiteFooter() {
                 معمولاً همان روز پاسخ می‌دهم.
               </p>
             </div>
-          </div>
+          </ScrollCard>
 
-          <div className='flex flex-col lg:col-span-3'>
-            <div className='craft-card relative flex h-full flex-col gap-2.5 rounded-sm border-[2px] border-indigo-ink bg-paper-light p-4'>
+          <ScrollCard
+            variant='sheet'
+            interactive
+            delay={3}
+            className='flex flex-col lg:col-span-3'
+          >
+            <TapInkBurst className='h-full'>
+              <div className='craft-card relative flex h-full flex-col gap-2.5 rounded-sm border-[2px] border-indigo-ink bg-paper-light p-4'>
               <div className='flex items-center justify-between border-b border-dashed border-indigo-ink/20 pb-1'>
                 <span className='flex items-center gap-1 font-mono text-[0.6875rem] font-bold text-teal-craft'>
                   <Leaf className='size-[0.9375rem]' />
@@ -223,13 +253,17 @@ export function SiteFooter() {
                   ECO BY DEFAULT
                 </span>
               </div>
-            </div>
-          </div>
+              </div>
+            </TapInkBurst>
+          </ScrollCard>
         </div>
       </div>
 
       <div className='border-t border-dashed border-indigo-ink/30 bg-paper-dim/40 px-4 py-4 sm:px-8 sm:py-5'>
-        <div className='mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-xs font-medium text-indigo-light sm:flex-row sm:gap-4'>
+        <ScrollCard
+          variant='soft'
+          className='mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-xs font-medium text-indigo-light sm:flex-row sm:gap-4'
+        >
           <div className='flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center sm:justify-start sm:gap-3 sm:text-right'>
             <span className='font-bold text-indigo-ink'>
               © ۱۴۰۵ وب دیزاین فیل{" "}
@@ -242,8 +276,8 @@ export function SiteFooter() {
               ساخته‌شده با جوهر و وسواس
             </span>
           </div>
-        </div>
+        </ScrollCard>
       </div>
-    </footer>
+    </ScrollSection>
   );
 }

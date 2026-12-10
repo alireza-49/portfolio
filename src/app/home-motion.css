@@ -1,0 +1,309 @@
+/* ==========================================================================
+   «چاپ زنده» — structural & decorative styles for the hybrid motion system.
+
+   The hero (`hero.css`) stays CSS-first for instant LCP. Everything below the
+   hero is driven by `motion/react` (`src/components/home-motion/`) so iOS
+   Safari, Android Chrome, and desktop share the same spring-smoothed ambient
+   motion and touch feedback. Entrances play on time from the viewport, not on
+   scroll progress. A few very slow idle loops (`idleSway`, `idleFloat`,
+   `idleFloatWide`, `idleTilt`) keep the sheet alive while nobody scrolls.
+
+   This stylesheet owns the resting geometry, compositor-only tap burst
+   keyframes, and reduced-motion fallbacks.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ header */
+
+.site-header__ink {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -2.5px;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--color-teal-craft),
+    var(--color-mustard) 45%,
+    var(--color-coral)
+  );
+  transform-origin: 100% 50%;
+}
+
+.site-chapter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.6rem;
+  block-size: 1.35rem;
+  padding-inline: 0.45rem;
+  border: 1.5px solid var(--color-indigo-ink);
+  border-radius: 2px;
+  background: var(--color-mustard);
+  color: var(--color-indigo-ink);
+  font-size: 0.6875rem;
+  font-weight: 900;
+  line-height: 1;
+  rotate: -1.5deg;
+  box-shadow: 2px 2px 0 0 var(--color-indigo-ink);
+}
+
+/* ------------------------------------------------------------------ scenes */
+
+/* `overflow-x: clip` keeps decorative layers inside the sheet without turning
+   the section into a scrollport, so `useScroll` and sticky elements work. */
+.press-sheet {
+  position: relative;
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+.press-rule {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 2.5px;
+  background: var(--color-coral);
+  transform-origin: 100% 50%;
+  pointer-events: none;
+}
+
+.press-chapter {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  color: var(--color-indigo-ink);
+}
+
+.press-chapter__word {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(4.25rem, 14vw, 10.5rem);
+  font-weight: 900;
+  line-height: 1.35;
+  letter-spacing: 0;
+  white-space: nowrap;
+  opacity: 0.06;
+}
+
+.press-plate {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.65;
+}
+
+/* --------------------------------------------- screenshots and the invoice */
+
+.press-shot {
+  isolation: isolate;
+}
+
+.press-scan {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.press-scan__band {
+  display: block;
+  block-size: 100%;
+  inline-size: 55%;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-mustard) 42%,
+    var(--color-coral) 58%,
+    transparent
+  );
+}
+
+.press-gauge {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.press-gauge__fill {
+  display: block;
+  block-size: 100%;
+  background: var(--color-coral);
+  transform-origin: 50% 0%;
+}
+
+.press-total {
+  position: relative;
+  isolation: isolate;
+}
+
+.press-total__ink {
+  position: absolute;
+  inset-inline: -0.5rem;
+  inset-block-end: 0.05rem;
+  block-size: 0.75rem;
+  z-index: -1;
+  background: var(--color-mustard);
+  opacity: 0.6;
+  transform-origin: 100% 50%;
+}
+
+.press-index {
+  position: absolute;
+  pointer-events: none;
+}
+
+.press-reg-host {
+  position: relative;
+}
+
+.press-reg {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -2px;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.press-reg__band {
+  display: block;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-coral) 42%,
+    var(--color-coral) 58%,
+    transparent
+  );
+  opacity: 0;
+}
+
+/* --------------------------------------------------------- touch ink burst */
+
+.tap-ink-dot {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: tapInkBurst 0.44s var(--ease-craft) forwards;
+}
+
+@keyframes tapInkBurst {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  60% {
+    opacity: 0.85;
+    transform: translate(
+        calc(-50% + var(--tap-dx) * 0.85),
+        calc(-50% + var(--tap-dy) * 0.85)
+      )
+      scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tap-dx)), calc(-50% + var(--tap-dy)))
+      scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tap-ink-dot {
+    animation: none !important;
+    opacity: 0;
+  }
+}
+
+/* ----------------------------------------------------------------- idle ink */
+
+/* Small, slow loops that keep the sheet alive while nobody scrolls. CSS only,
+   transform only, no JS tick. The chapter word sits on its wrapper, never on
+   the motion span (`--word`), so an idle loop and the scroll transform never
+   fight over one `transform`. Every loop is cancelled under reduced motion. */
+
+@keyframes idleSway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg) scale(1);
+  }
+  50% {
+    transform: rotate(1.2deg) scale(1.015);
+  }
+}
+
+/* Animates the independent `translate` property, not `transform`: the blooms
+   already own a `transform` (pointer/scroll depth) and a print animation, so a
+   transform loop here would be the one that never runs. */
+@keyframes idleFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes idleFloatWide {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes idleTilt {
+  0%,
+  100% {
+    transform: rotate(-0.8deg);
+  }
+  50% {
+    transform: rotate(0.8deg);
+  }
+}
+
+.idle-sway {
+  animation: idleSway 9s ease-in-out infinite;
+}
+
+.idle-tilt {
+  animation: idleTilt 14s ease-in-out infinite;
+}
+
+.press-chapter {
+  animation: idleFloatWide 22s ease-in-out infinite;
+}
+
+/* The blooms are lit paper, not a status light: they breathe only on a wide
+   screen, where the compositor has room. A phone keeps the still sheet. */
+@media (min-width: 48rem) {
+  .hero-bloom--mustard {
+    animation: idleFloat 20s ease-in-out infinite;
+  }
+
+  .hero-bloom--coral {
+    animation: idleFloat 26s ease-in-out 3s infinite;
+  }
+
+  .hero-bloom--teal {
+    animation: idleFloat 32s ease-in-out 6s infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idle-sway,
+  .idle-tilt,
+  .press-chapter,
+  .hero-bloom {
+    animation: none !important;
+  }
+}

@@ -263,9 +263,17 @@
     transform 0.2s var(--ease-craft),
     box-shadow 0.2s var(--ease-craft),
     border-color 0.2s var(--ease-craft);
-  &:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 0 var(--color-coral);
+  @media (hover: hover) {
+    &:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 0 var(--color-coral);
+    }
+  }
+  @media (hover: none) {
+    &:active {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 2px 2px 0 0 var(--color-coral);
+    }
   }
 }
 
@@ -273,13 +281,16 @@
 @utility craft-btn {
   border: 2.5px solid var(--color-indigo-ink);
   box-shadow: 3.5px 3.5px 0 0 var(--color-indigo-ink);
+  touch-action: manipulation;
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
     background-color 0.18s ease;
-  &:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 5.5px 5.5px 0 0 var(--color-indigo-ink);
+  @media (hover: hover) {
+    &:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5.5px 5.5px 0 0 var(--color-indigo-ink);
+    }
   }
   &:active {
     transform: translate(2px, 2px);
@@ -440,7 +451,6 @@
     transition:
       opacity 0.35s var(--ease-craft),
       transform 0.45s var(--ease-stamp);
-    mix-blend-mode: multiply;
   }
 
   .ink-splash-wrapper.splashed .ink-blot-backdrop {
@@ -467,7 +477,6 @@
     position: absolute;
     pointer-events: none;
     border-radius: 50%;
-    mix-blend-mode: multiply;
     opacity: 0;
     z-index: 15;
   }
@@ -475,7 +484,6 @@
   .ink-droplet-svg {
     position: absolute;
     pointer-events: none;
-    mix-blend-mode: multiply;
     z-index: 12;
     transform-origin: center center;
   }
@@ -516,6 +524,31 @@
   }
   100% {
     transform: scale(1.02) translateY(0) rotate(0deg);
+  }
+}
+
+/* A status dot is a courtesy, not a reason to keep a phone's compositor awake
+   for the whole visit. On a touch screen the dots hold their colour and stop
+   pulsing, so an idle page reaches zero running animations — which is the only
+   way a battery survives a long read. Desktop keeps the live pulse. */
+@media (hover: none) {
+  .animate-ping,
+  .animate-pulse {
+    animation: none;
+  }
+}
+
+/* A mouse pointer keeps the pulse, but as a greeting rather than a heartbeat:
+   three beats and the page rests. An infinite status dot is a compositor that
+   never sleeps, which is a real cost on a weak laptop for a 6px decoration. The
+   halo fades out on its last beat; the solid dot beneath it still says open. */
+@media (prefers-reduced-motion: no-preference) {
+  .live-ink {
+    animation-iteration-count: 3;
+  }
+
+  .live-ink-halo {
+    animation-fill-mode: both;
   }
 }
 
