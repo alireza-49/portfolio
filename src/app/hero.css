@@ -1,0 +1,739 @@
+/* ==========================================================================
+   «چاپ زنده» — the home hero, animated as a live risograph press sheet.
+
+   Four inks, one printed page:
+     1. the bed    — registration grid, paper grain, colour blooms and blots
+     2. the press  — crop marks, the registration strip, one diagonal ink sweep
+     3. the type   — the sheet arrives a hair out of register and seats
+     4. the sheet  — the spec sheet feeds in, then prints its own details
+                     (gauge, vitals, plan bars, barcode, stamp)
+
+   Budget this file keeps, because the hero is the first thing a phone paints:
+     • no `filter`, no `backdrop-filter`, no `mix-blend-mode` on anything that
+       moves — a blurred 26rem layer re-rasterises every frame on a mid-range
+       phone, which is what made this page crawl
+     • no infinite animation: the paper is still until the press runs, and
+       still again once it has
+     • only transform / opacity / translate / scale / rotate (plus one tiny
+       stroke draw) — the compositor owns every moving layer
+     • the resting state is the finished sheet, so reduced motion, a no-JS
+       paint and an engine that never runs the gate all see the printed hero
+
+   The run is a settle, not an entrance. Nothing is hidden while the page
+   hydrates: a slow phone sees the sheet a hair out of register, and the moment
+   it finally happens is the moment it corrects itself. An entrance that starts
+   invisible is an entrance a phone misses entirely.
+   ========================================================================== */
+
+.hero-stage {
+  --hero-px: 0;
+  --hero-py: 0;
+  --hero-sy: 0;
+  isolation: isolate;
+}
+
+/* ------------------------------------------------------------------ the bed */
+
+.hero-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Pointer and scroll depth. `--hero-px/py/sy` are written by `useHeroMotion`;
+   the short eased transform is what makes the layers trail the page instead of
+   jumping with it. */
+.hero-bloom,
+.hero-copy,
+.hero-sheet-drift {
+  transition: transform 0.22s var(--ease-craft);
+}
+
+/* Dotted registration bed, nudged by the pointer so the paper has depth. */
+.hero-grid {
+  position: absolute;
+  inset: -0.25rem;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-indigo-ink) 16%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 1.25rem 1.25rem;
+  background-position: 0 0;
+  transform: translate3d(
+    calc(var(--hero-px) * 2px),
+    calc((var(--hero-py) * 2px) + (var(--hero-sy) * -6px)),
+    0
+  );
+  transition: transform 0.22s var(--ease-craft);
+}
+
+/* Soft colour fields — the paper is lit from two directions.
+
+   These used to be `filter: blur(46px)` on a 26rem box, animated forever. Each
+   frame of that is a full offscreen re-raster of a megapixel layer; three of
+   them ran at once, for the whole life of the page. A radial gradient is the
+   same picture painted once, and then it only ever moves. */
+.hero-bloom {
+  position: absolute;
+  border-radius: 9999px;
+  transform: translate3d(
+    calc(var(--hero-px) * var(--hero-px-strength, 14px)),
+    calc(
+      (var(--hero-py) * var(--hero-py-strength, 10px)) +
+        (var(--hero-sy) * var(--hero-sy-strength, 10px))
+    ),
+    0
+  );
+}
+
+.hero-bloom > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.hero-bloom--mustard {
+  inset-block-start: -4rem;
+  inset-inline-start: 2rem;
+  width: 24rem;
+  height: 24rem;
+  --hero-px-strength: 18px;
+  --hero-py-strength: 12px;
+  --hero-sy-strength: 14px;
+}
+
+.hero-bloom--mustard > span {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-mustard) 58%, transparent),
+    color-mix(in srgb, var(--color-mustard) 20%, transparent) 58%,
+    transparent 100%
+  );
+}
+
+.hero-bloom--coral {
+  inset-block-end: -2rem;
+  inset-inline-end: 0;
+  width: 26rem;
+  height: 26rem;
+  --hero-px-strength: -16px;
+  --hero-py-strength: -10px;
+  --hero-sy-strength: -22px;
+}
+
+.hero-bloom--coral > span {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-coral) 42%, transparent),
+    color-mix(in srgb, var(--color-coral) 14%, transparent) 56%,
+    transparent 100%
+  );
+}
+
+.hero-bloom--teal {
+  inset-block-start: 32%;
+  inset-inline-end: 20%;
+  width: 19rem;
+  height: 19rem;
+  --hero-px-strength: 22px;
+  --hero-py-strength: -14px;
+  --hero-sy-strength: 6px;
+}
+
+.hero-bloom--teal > span {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-teal-craft) 32%, transparent),
+    color-mix(in srgb, var(--color-teal-craft) 10%, transparent) 60%,
+    transparent 100%
+  );
+}
+
+/* Loose ink — three blots plus a satellite droplet each. Pre-mixed alpha, no
+   blend mode: a blended layer has to read the backdrop back on every frame. */
+.hero-blot {
+  --hero-blot-ink: var(--color-coral);
+  position: absolute;
+  opacity: var(--hero-blot-rest, 0.15);
+  transform: translate3d(
+    calc(var(--hero-px) * var(--hero-px-strength, 10px)),
+    calc(
+      (var(--hero-py) * var(--hero-py-strength, 8px)) +
+        (var(--hero-sy) * var(--hero-sy-strength, 12px))
+    ),
+    0
+  );
+  transition: transform 0.22s var(--ease-craft);
+}
+
+.hero-blot > span,
+.hero-blot::after {
+  content: "";
+  display: block;
+  background: var(--hero-blot-ink);
+}
+
+.hero-blot > span {
+  width: 100%;
+  height: 100%;
+  border-radius: 46% 54% 39% 61% / 57% 43% 61% 39%;
+}
+
+.hero-blot::after {
+  position: absolute;
+  inset-block-start: 74%;
+  inset-inline-start: 78%;
+  width: 2.25rem;
+  height: 1.75rem;
+  border-radius: 54% 46% 62% 38% / 48% 62% 38% 52%;
+  transform: rotate(16deg);
+}
+
+.hero-blot--a {
+  inset-block-start: 26%;
+  inset-inline-start: 38%;
+  width: 13rem;
+  height: 11rem;
+  --hero-blot-ink: var(--color-mustard);
+  --hero-px-strength: 18px;
+  --hero-py-strength: 12px;
+  --hero-sy-strength: 24px;
+}
+
+.hero-blot--b {
+  inset-block-start: 8%;
+  inset-inline-end: 6%;
+  width: 9rem;
+  height: 8rem;
+  --hero-blot-ink: var(--color-teal-craft);
+  --hero-px-strength: -12px;
+  --hero-py-strength: 10px;
+  --hero-sy-strength: -14px;
+  --hero-blot-rest: 0.13;
+}
+
+.hero-blot--c {
+  inset-block-end: 6%;
+  inset-inline-start: 12%;
+  width: 8rem;
+  height: 7rem;
+  --hero-blot-ink: var(--color-coral);
+  --hero-px-strength: 24px;
+  --hero-py-strength: -8px;
+  --hero-sy-strength: 28px;
+  --hero-blot-rest: 0.11;
+}
+
+/* Printed crop marks — four corners, drawn on with a line. */
+.hero-crop {
+  position: absolute;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: color-mix(in srgb, var(--color-indigo-ink) 34%, transparent);
+}
+
+.hero-crop svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hero-crop path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.hero-crop--tl {
+  inset-block-start: 0.625rem;
+  inset-inline-start: 0.625rem;
+}
+
+.hero-crop--tr {
+  inset-block-start: 0.625rem;
+  inset-inline-end: 0.625rem;
+}
+
+.hero-crop--bl {
+  inset-block-end: 0.625rem;
+  inset-inline-start: 0.625rem;
+}
+
+.hero-crop--br {
+  inset-block-end: 0.625rem;
+  inset-inline-end: 0.625rem;
+}
+
+/* One pass of the drum: a soft ink band crossing the sheet, once. */
+.hero-sweep {
+  position: absolute;
+  inset-block: -25%;
+  inset-inline: -45%;
+  opacity: 0;
+  background: linear-gradient(
+    102deg,
+    transparent 34%,
+    color-mix(in srgb, var(--color-indigo-ink) 22%, transparent) 47%,
+    transparent 60%
+  );
+}
+
+/* Paper fibre. A tile of turbulence, painted once and never animated: the
+   flicker it used to run (`steps(6)` over a blended full-section layer) was
+   the single most expensive thing on the page after the blooms. */
+.hero-grain {
+  position: absolute;
+  inset: -3rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 11.25rem 11.25rem;
+  opacity: 0.045;
+  /* Parallax lives on `translate` so it composes with the paint above. */
+  translate: calc(var(--hero-px) * -6px)
+    calc((var(--hero-py) * -4px) + (var(--hero-sy) * 10px));
+  transition: translate 0.22s var(--ease-craft);
+}
+
+/* ----------------------------------------------------------------- the type */
+
+.hero-copy {
+  transform: translate3d(
+    calc(var(--hero-px) * 5px),
+    calc(var(--hero-sy) * -18px),
+    0
+  );
+}
+
+.hero-sheet-drift {
+  transform: translate3d(
+    calc(var(--hero-px) * -9px),
+    calc(var(--hero-sy) * -40px),
+    0
+  );
+}
+
+.hero-headline {
+  position: relative;
+}
+
+.hero-sheet {
+  width: 100%;
+}
+
+.hero-line {
+  --hero-ghost: var(--color-mustard);
+  display: block;
+}
+
+.hero-line--second {
+  --hero-ghost: var(--color-coral);
+}
+
+.hero-word {
+  position: relative;
+  display: inline-block;
+}
+
+/* The second pass, printed behind the word: it starts far out of register,
+   slides home, and settles two pixels off — the site's own ink shadow. It is a
+   real `aria-hidden` span, not generated content, so the headline is still
+   announced once. */
+.hero-word__ghost {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 0;
+  color: var(--hero-ghost, var(--color-mustard));
+  opacity: 0.55;
+  translate: -2px 2px;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-word__ink {
+  display: inline-block;
+}
+
+.hero-mask {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+/* -------------------------------------------------- the registration strip */
+
+/* Three ink rules above the headline, the way a pressman checks registration:
+   they arrive offset and seat into one line. One stamp of colour per ink, no
+   filter, no blend — three 2px boxes. */
+.hero-marks {
+  position: absolute;
+  inset-block-start: -0.7rem;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.hero-mark {
+  display: block;
+  inline-size: 1.5rem;
+  block-size: 2px;
+  border-radius: 1px;
+  transform-origin: 100% 50%;
+}
+
+.hero-mark--a {
+  background: var(--color-mustard);
+  --hero-at: 0ms;
+}
+
+.hero-mark--b {
+  background: var(--color-coral);
+  --hero-at: 70ms;
+  --hero-mark-shift: 11px;
+}
+
+.hero-mark--c {
+  background: var(--color-teal-craft);
+  --hero-at: 150ms;
+  --hero-mark-shift: 15px;
+}
+
+/* ------------------------------------------------------------ the print run */
+
+/* A printed figure prints itself: the gauge's number rolls up through a
+   registered integer property and a Persian counter style, so it counts on the
+   same clock the arc draws on — and on a phone it waits below the fold instead
+   of counting to nobody. An engine without registered properties just shows the
+   finished figure. */
+
+@counter-style hero-figure {
+  system: numeric;
+  symbols: "۰" "۱" "۲" "۳" "۴" "۵" "۶" "۷" "۸" "۹";
+}
+
+@property --hero-score {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* The empty span prints its own figure; the value comes from `--hero-score`,
+   which the animation below drives. Without registered properties the counter
+   simply holds the declared score. */
+.hero-gauge-score {
+  counter-reset: hero-score var(--hero-score);
+}
+
+.hero-gauge-score::after {
+  content: counter(hero-score, hero-figure);
+}
+
+/* The sheet prints itself the moment the browser paints it: no hydration, no
+   font promise, no gate. The run used to wait for React and `document.fonts`,
+   and on a throttled phone that meant the hero sat a third washed out for two
+   seconds — the entrance was over before the visitor looked up. A CSS animation
+   exists before React does, so the press starts with the first paint.
+
+   Each element's own declarations below are the END state (the printed sheet).
+   The `from` frame is the pre-press offset, so an engine that never runs the
+   animation — reduced motion, a paused tab, a dead frame loop — still lands on
+   the finished sheet. `both` fill is what makes the stagger read: during its
+   delay an element holds that first frame, the "a hair out of register" state.
+
+   Only compositor properties are involved, and the delays still come from the
+   one knob the markup sets: `--hero-at`. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-word__ink {
+    animation: hero-print-ink 0.72s var(--ease-craft) var(--hero-at, 0ms) both;
+  }
+
+  /* The ghost is a second ink pass: it starts far out of register, slides in
+     and settles two pixels off. */
+  .hero-word__ghost {
+    animation: hero-print-ghost 0.9s var(--ease-craft) var(--hero-at, 0ms) both;
+  }
+
+  .hero-grid {
+    animation: hero-print-veil 0.9s linear var(--hero-at, 0ms) both;
+  }
+
+  .hero-bloom > span {
+    animation: hero-print-bloom 0.9s var(--ease-craft) var(--hero-at, 0ms) both;
+  }
+
+  .hero-blot {
+    animation: hero-print-blot 0.9s var(--ease-craft) var(--hero-at, 0ms) both;
+  }
+
+  .hero-crop path {
+    animation: hero-print-crop 0.6s var(--ease-craft) var(--hero-at, 0ms) both;
+  }
+
+  .hero-rise {
+    animation: hero-print-rise 0.72s var(--ease-craft) var(--hero-at, 0ms) both;
+  }
+
+  .hero-promise {
+    animation: hero-print-rise 0.72s var(--ease-craft) var(--hero-at, 0ms) both;
+  }
+
+  .hero-stamp {
+    animation: hero-print-rise 0.72s var(--ease-craft) var(--hero-at, 0ms) both;
+  }
+
+  /* The phrase lands on the stamp easing — the one overshoot in the run. */
+  .hero-ink-stamp {
+    animation: hero-print-inkstamp 0.72s var(--ease-stamp) var(--hero-at, 0ms) both;
+  }
+
+  .hero-sheet {
+    animation: hero-print-sheet 0.9s var(--ease-craft) var(--hero-at, 0ms) both;
+  }
+
+  .hero-mark {
+    animation: hero-print-mark 0.72s var(--ease-craft) var(--hero-at, 0ms) both;
+  }
+
+  /* The sheet's own details print once, after the sheet has landed. */
+  .hero-sweep {
+    animation: hero-sweep 1.7s var(--ease-craft) 0.24s 1 both;
+  }
+
+  .hero-gauge-arc {
+    stroke-dasharray: 100 100;
+    animation: hero-gauge-draw 1.05s var(--ease-craft) 0.5s both;
+  }
+
+  .hero-gauge-score {
+    animation:
+      hero-score-in 0.45s var(--ease-craft) 0.52s both,
+      hero-count 1.15s var(--ease-craft) 0.52s both;
+  }
+
+  .hero-vital {
+    animation: hero-score-in 0.45s var(--ease-craft) both;
+    animation-delay: var(--hero-at, 520ms);
+  }
+
+  .hero-plan-bar {
+    transform-origin: 100% 50%;
+    animation: hero-bar-wipe 0.7s var(--ease-craft) both;
+    animation-delay: var(--hero-at, 620ms);
+  }
+
+  .hero-barcode-bar {
+    transform-origin: 50% 100%;
+    animation: hero-barcode-grow 0.5s var(--ease-craft) both;
+    animation-delay: var(--hero-at, 800ms);
+  }
+
+  .hero-sheet-stamp {
+    animation: hero-stamp-thump 0.66s var(--ease-stamp) 0.95s both;
+  }
+}
+
+/* Pre-press frames. Each one is only the offset; the printed value is the
+   element's own declared style, which is also where a finished animation
+   lands. */
+
+@keyframes hero-print-ink {
+  from {
+    opacity: 0.92;
+    translate: 0 0.16em;
+    scale: 1.012;
+  }
+}
+
+@keyframes hero-print-ghost {
+  from {
+    opacity: 0.22;
+    translate: 11px -7px;
+  }
+}
+
+@keyframes hero-print-veil {
+  from {
+    opacity: 0.5;
+  }
+}
+
+@keyframes hero-print-bloom {
+  from {
+    opacity: 0.6;
+    scale: 0.9;
+  }
+}
+
+@keyframes hero-print-blot {
+  from {
+    opacity: 0.05;
+    scale: 0.88;
+    rotate: -4deg;
+  }
+}
+
+@keyframes hero-print-crop {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes hero-print-rise {
+  from {
+    opacity: 0.62;
+    translate: 0 0.7rem;
+  }
+}
+
+@keyframes hero-print-inkstamp {
+  from {
+    opacity: 0.72;
+    scale: 1.035;
+    rotate: -1.4deg;
+  }
+}
+
+@keyframes hero-print-sheet {
+  from {
+    opacity: 0.62;
+    translate: 1.4rem 0.9rem;
+    scale: 0.972;
+    rotate: 0.8deg;
+  }
+}
+
+@keyframes hero-print-mark {
+  from {
+    opacity: 0.45;
+    scale: 0.42 1;
+    translate: var(--hero-mark-shift, 7px) 0;
+  }
+}
+
+@keyframes hero-sweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-55%, 0, 0) rotate(-8deg);
+  }
+  18% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(55%, 0, 0) rotate(-8deg);
+  }
+}
+
+@keyframes hero-gauge-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hero-count {
+  from {
+    --hero-score: 0;
+  }
+}
+
+@keyframes hero-score-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes hero-bar-wipe {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes hero-barcode-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes hero-stamp-thump {
+  0% {
+    opacity: 0;
+    transform: scale(1.45) rotate(-22deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-6deg);
+  }
+  78% {
+    transform: scale(1.04) rotate(-9deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
+/* ------------------------------------------------------------------ mobile */
+
+/* On a phone the spec sheet sits well below the fold, so its print run would
+   play to an empty screen. Those animations hold their first frame until the
+   sheet is actually in view — `hero-section.tsx` flips `data-print="in"` — and
+   then continue with their original delays, so the run still reads as one
+   piece. `scripting: enabled` matters: with no JS there is nobody to flip the
+   flag, and the sheet must print by itself. */
+@media (max-width: 47.99rem) and (scripting: enabled) {
+  .hero-sheet,
+  .hero-gauge-arc,
+  .hero-gauge-score,
+  .hero-vital,
+  .hero-plan-bar,
+  .hero-barcode-bar,
+  .hero-sheet-stamp {
+    animation-play-state: paused;
+  }
+
+  .hero-sheet-drift[data-print="in"] .hero-sheet,
+  .hero-sheet-drift[data-print="in"] .hero-gauge-arc,
+  .hero-sheet-drift[data-print="in"] .hero-gauge-score,
+  .hero-sheet-drift[data-print="in"] .hero-vital,
+  .hero-sheet-drift[data-print="in"] .hero-plan-bar,
+  .hero-sheet-drift[data-print="in"] .hero-barcode-bar,
+  .hero-sheet-drift[data-print="in"] .hero-sheet-stamp {
+    animation-play-state: running;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  /* Turbulence tiling is the one piece of the bed that is pure texture; a phone
+     gets the paper flat and keeps the ink. */
+  .hero-grain {
+    display: none;
+  }
+
+  .hero-blot--a {
+    opacity: 0.1;
+  }
+
+  .hero-marks {
+    inset-block-start: -0.55rem;
+  }
+
+  .hero-mark {
+    inline-size: 1.15rem;
+  }
+}

@@ -55,3 +55,6 @@ docs
 .tmp*
 src/lib/nace-drex.test.ts
 src/lib/nace-drex.ts
+
+# local screenshot scratch (dev-browser captures)
+.shots/

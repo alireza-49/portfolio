@@ -925,4 +925,483 @@ print(unhealthy.groupby("Year").size())</code></pre>
 <table><thead><tr><th>پرسش</th><th>پاسخ کوتاه</th></tr></thead><tbody><tr><td>دانلود داده چقدر طول می‌کشد؟</td><td>به شبکه بستگی دارد؛ فایل ترکیبی زمینی از بقیه کوچک‌تر است و برای شروع کافی است.</td></tr><tr><td>نام ستون‌ها با کد یکی نیست</td><td>اول <code>df.columns.tolist()</code> را ببینید و اسم‌ها را در کد عوض کنید؛ کد را بدون تطبیق اجرا نکنید.</td></tr><tr><td>یک ایستگاه بیشتر داده ندارد</td><td>آن را از تحلیل کنار بگذارید و در گزارش بنویسید؛ پر کردن طولانی، ساختن داده است.</td></tr><tr><td>هنگام نوشتن اکسل خطا می‌گیرم</td><td><code>openpyxl</code> نصب نیست یا فایل در اکسل باز است؛ هر دو را چک کنید.</td></tr><tr><td>KMeans هشدار می‌دهد</td><td><code>n_init=10</code> را صریح بدهید و <code>random_state</code> را ثابت نگه دارید.</td></tr><tr><td>R² مدل پایین است</td><td>طبیعی است؛ دادهٔ محیطی پرنویز است. MAE و محدودیت‌ها را هم گزارش کنید.</td></tr></tbody></table>
 <p>تحویل نهایی این جلسه: فایل تمیز، گزارش اکسل چهارشیتی، چهار نمودار با زیرنویس، یک پاراگراف تفسیر و یک تاریخچهٔ Git با کامیت‌های روشن.</p>`,
   },
+  {
+    slug: "python-workshop-session-5",
+    title: "کارگاه پایتون، جلسهٔ ۵: از دیتاست Kaggle تا اولین مدل یادگیری ماشین",
+    excerpt: "از یک دیتاست ۲۱۰ هزار ردیفی هواشناسی Kaggle تا اولین مدل یادگیری ماشین: پالایش و مهندسی ویژگی با pandas، آمار پیشرفته با SciPy و scikit-learn، گالری و داشبورد Matplotlib، و ارزیابی مدل بدون نشت داده — همه با هدایت کیلوکد و بدون کدنویسی دستی.",
+    author: "استودیو کدولوژی",
+    tags: ["پایتون", "کارگاه", "علم داده"],
+    coverUrl: "/images/blog/cover-python-session-5.svg",
+    publishedAt: "2026-12-04T11:00:00+03:30",
+    contentHtml: `<p>علم داده به سبک مدرن (۱۰۰٪ ایجنت‌محور با کیلوکد): از یک دیتاست بزرگ Kaggle تا آمار پیشرفته، مصورسازی حرفه‌ای و یادگیری ماشین.</p>
+<div data-embed="aparat" data-src="https://www.aparat.com/embed/ajtpq20"></div>
+<p><a href="https://www.aparat.com/v/ajtpq20" title="تماشای ویدیوی جلسه در آپارات" target="_blank" rel="noopener noreferrer">تماشای ویدیو در آپارات</a> — اگر پخش‌کنندهٔ بالا باز نشد.</p>
+<ul>
+<li><strong>مدت زمان کارگاه:</strong> ۲ تا ۳ ساعت (قابل استفاده به عنوان راهنمای کلاس و جزوه خودآموز)</li>
+<li><strong>رویکرد این جلسه:</strong> <strong>بدون کدنویسی دستی (Zero Manual Coding)!</strong> تمام اسکریپت‌ها، پردازش‌ها، نمودارها و مدل‌های یادگیری ماشین به صورت کامل توسط ایجنت <strong>کیلوکد (Kilo Code)</strong> نوشته، اجرا و عیب‌یابی می‌شوند. نقش دانشجو <strong>«کارگردان علم داده»</strong> است: طراحی پرامپت دقیق، درک مفاهیم علمی، بررسی خروجی‌ها و هدایت هوشمندانه ایجنت.</li>
+<li><strong>دیتاست مرجع کلاس (فایل بزرگ از Kaggle):</strong> داده‌های ساعتی ۲۵ ساله اقلیم قزوین (<code>Iran - Qazvin Weather Hourly 2000-2024</code> — یک فایل CSV بزرگ حدود <strong>۲۰ مگابایت</strong> با بیش از <strong>۲۱۰,۰۰۰ ردیف</strong> داده واقعی!)</li>
+<li><strong>ابزارهایی که قدرتشان را در کنار هم می‌بینیم:</strong> <code>Kilo Code</code> (ایجنت مجری)، <code>Pandas</code> (پردازش داده بزرگ)، <code>SciPy</code> و <code>Scikit-learn</code> (آمار پیشرفته و یادگیری ماشین)، و <code>Matplotlib</code> (مصورسازی و سفارشی‌سازی حرفه‌ای)</li>
+</ul>
+<hr />
+<h2>نقشه راه و زمان‌بندی کارگاه (۲ تا ۳ ساعت)</h2>
+<table>
+<thead>
+<tr>
+<th>فاز</th>
+<th>عنوان بخش</th>
+<th>زمان پیشنهادی</th>
+<th>خروجی ملموس ایجنت</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>فاز ۰</strong></td>
+<td>تفکر ایجنت‌محور و آماده‌سازی دیتاست بزرگ Kaggle</td>
+<td>۲۰ دقیقه</td>
+<td>دانلود دیتاست بزرگ، ساخت ساختار پروژه و شناخت داده با حالت <code>Ask</code></td>
+</tr>
+<tr>
+<td><strong>فاز ۱</strong></td>
+<td>پالایش داده بزرگ و مهندسی ویژگی با Pandas</td>
+<td>۲۵ دقیقه</td>
+<td>فایل پاکسازی‌شده و غنی‌شده (مدیریت ۲۱۰ هزار ردیف، تغییر مقیاس زمانی و ویژگی‌های جدید)</td>
+</tr>
+<tr>
+<td><strong>فاز ۲</strong></td>
+<td>تحلیل‌های آماری پیشرفته با Pandas، SciPy و Scikit-learn</td>
+<td>۳۵ دقیقه</td>
+<td>گزارش آماری کامل (آزمون تغییر اقلیم، همبستگی خطی/غیرخطی، کشف ناهنجاری و خوشه‌بندی)</td>
+</tr>
+<tr>
+<td><strong>فاز ۳</strong></td>
+<td>گالری نمودارها و سفارشی‌سازی حرفه‌ای با Matplotlib</td>
+<td>۴۵ دقیقه</td>
+<td>۷ نمودار کاملاً متفاوت و یک داشبورد مدیریتی با کیفیت چاپی (<code>300 DPI</code>)</td>
+</tr>
+<tr>
+<td><strong>فاز ۴</strong></td>
+<td>ساخت، ارزیابی و تفسیر اولین مدل یادگیری ماشین با Scikit-learn</td>
+<td>۴۵ دقیقه</td>
+<td>مقایسه دو مدل پیش‌بینی، نمودارهای ارزیابی دقت و پیش‌بینی سناریوهای فرضی</td>
+</tr>
+<tr>
+<td><strong>فاز ۵</strong></td>
+<td>پروژه شخصی دانشجو و چالش بهینه‌سازی با ایجنت</td>
+<td>۱۵ دقیقه</td>
+<td>تکرار کل چرخه روی دیتاست محیط زیستی اختصاصی هر دانشجو</td>
+</tr>
+</tbody></table>
+<hr />
+<h2>فاز ۰: تفکر ایجنت‌محور و انتخاب دیتاست بزرگ از Kaggle (۲۰ دقیقه)</h2>
+<h3>۰.۲. قوانین طلایی کار با حالت‌های (Modes) کیلوکد</h3>
+<p>در طول این کارگاه، بسته به کاری که داریم، حالت کیلوکد را عوض می‌کنیم:</p>
+<ul>
+<li><strong>حالت <code>Ask</code>:</strong> برای بررسی فایل CSV بزرگ بدون دستکاری، پرسیدن معنای یک آزمون آماری یا توضیح خروجی یک نمودار.</li>
+<li><strong>حالت <code>Architect</code> / <code>Plan</code>:</strong> برای طراحی نقشه کار قبل از تولید کدهای سنگین.</li>
+<li><strong>حالت <code>Code</code>:</strong> برای ساخت پوشه‌ها، نصب کتابخانه‌ها، نوشتن اسکریپت‌ها و اجرای خودکار آن‌ها.</li>
+<li><strong>حالت <code>Debug</code>:</strong> هر وقت خطایی رخ داد، فقط از این حالت بخواهید خطا را بخواند، ریشه‌اش را به فارسی توضیح دهد و برطرف کند.</li>
+</ul>
+<hr />
+<h3>۰.۳. دیتاست مرجع بزرگ کلاس (از Kaggle)</h3>
+<p>برای اینکه واقعاً قدرت پایتون و <code>Pandas</code> را در مقابل ابزارهای سنتی مثل اکسل (که روی فایل‌های صدها هزار ردیفی کند یا قفل می‌شود) لمس کنیم، دیتاست مرجع کلاس را یک <strong>فایل بزرگ واقعی از Kaggle</strong> انتخاب کرده‌ایم:</p>
+<ul>
+<li><p><strong>نام دیتاست مرجع:</strong> <code>Iran - Qazvin Weather Hourly 2000-2024</code></p>
+</li>
+<li><p><strong>آدرس در Kaggle:</strong> <a href="https://www.kaggle.com/datasets/mehrdat/qazvin-weather-hourly-2000-2024" target="_blank" rel="noopener noreferrer">https://www.kaggle.com/datasets/mehrdat/qazvin-weather-hourly-2000-2024</a></p>
+</li>
+<li><p><strong>ویژگی‌های فایل:</strong> یک فایل CSV واحد به حجم حدود <strong>۲۰ مگابایت</strong> شامل <strong>۲۵ سال داده هواشناسی ساعتی</strong> (بیش از <strong>۲۱۰,۰۰۰ ردیف</strong>!) از شهر قزوین که شاهد تغییرات اقلیمی سریع بوده است.</p>
+<ul>
+<li>حجم آن به قدری بزرگ است که اهمیت بهینه‌سازی، مدیریت حافظه و تجمیع زمانی (<code>Resampling</code>) در <code>Pandas</code> را نشان می‌دهد.</li>
+<li>بازه ۲۵ ساله آن اجازه می‌دهد <strong>تغییر اقلیم ایران</strong> (مقایسه دهه ۲۰۰۰ با دهه ۲۰۲۰) را با <strong>آزمون فرض آماری</strong> بررسی کنیم.</li>
+<li>ستون‌های عددی متعدد (دما، رطوبت، فشار، سرعت باد، بارش، تابش و...) آن برای ساخت نمودارهای چندبُعدی <code>Matplotlib</code> و یک مدل دقیق <strong>یادگیری ماشین</strong> عالی است.</li>
+</ul>
+</li>
+</ul>
+<h3>۰.۴. لیست دیتاست‌های محیط زیستی ایران در Kaggle (برای انتخاب هر دانشجو)</h3>
+<p>هر دانشجو باید یکی از دیتاست‌های زیر (یا دیتاست محیط زیستی دلخواه دیگری مرتبط با ایران در Kaggle) را انتخاب و دانلود کند تا همزمان با مدرس، کل پروژه را روی دیتاست خودش با کیلوکد جلو ببرد:</p>
+<ol>
+<li><strong>کیفیت هوای جامع تهران (آلودگی، ماهواره، ترافیک و هواشناسی):</strong><ul>
+<li><code>Tehran Air Quality FULL (Sat, Traffic, Metrology)</code></li>
+<li>آدرس: <a href="https://www.kaggle.com/datasets/sawdi777/tehran-air-quality-full-sat-traffic-metrology" target="_blank" rel="noopener noreferrer">kaggle.com/datasets/sawdi777/tehran-air-quality-full-sat-traffic-metrology</a></li>
+</ul>
+</li>
+<li><strong>پیش‌بینی کیفیت هوا در ۲۲ منطقه تهران:</strong><ul>
+<li><code>Air quality Prediction: Case Study</code></li>
+<li>آدرس: <a href="https://www.kaggle.com/datasets/saghar001/air-quality-prediction-case-study" target="_blank" rel="noopener noreferrer">kaggle.com/datasets/saghar001/air-quality-prediction-case-study</a></li>
+</ul>
+</li>
+<li><strong>شاخص کیفیت هوای روزانه تهران (۲۰۲۲ تا ۲۰۲۶):</strong><ul>
+<li><code>Tehran's Air Quality Index</code></li>
+<li>آدرس: <a href="https://www.kaggle.com/datasets/aestheticallyeren/tehrans-air-pollution-index" target="_blank" rel="noopener noreferrer">kaggle.com/datasets/aestheticallyeren/tehrans-air-pollution-index</a></li>
+</ul>
+</li>
+<li><strong>بارش ماهانه شهرهای ایران طی بیش از یک قرن (۱۹۰۱ تا ۲۰۲۲):</strong><ul>
+<li><code>Rainfall of Iranian cities</code></li>
+<li>آدرس: <a href="https://www.kaggle.com/datasets/mohammadrahdanmofrad/average-monthly-precipitation-of-iranian-cities" target="_blank" rel="noopener noreferrer">kaggle.com/datasets/mohammadrahdanmofrad/average-monthly-precipitation-of-iranian-cities</a></li>
+</ul>
+</li>
+<li><strong>عوامل خطر زمین‌لغزش در بیش از ۴۲۹۵ نقطه ایران:</strong><ul>
+<li><code>Landslide Risk Assessment Factors</code></li>
+<li>آدرس: <a href="https://www.kaggle.com/datasets/mohammadrahdanmofrad/landslide-risk-assessment-factors" target="_blank" rel="noopener noreferrer">kaggle.com/datasets/mohammadrahdanmofrad/landslide-risk-assessment-factors</a></li>
+</ul>
+</li>
+<li><strong>زلزله‌های ایران (۱۹۹۶ تا ۲۰۲۲):</strong><ul>
+<li><code>Dataset of Earthquakes in Iran (1996-2022)</code></li>
+<li>آدرس: <a href="https://www.kaggle.com/datasets/johntukey/iran-earthquake" target="_blank" rel="noopener noreferrer">kaggle.com/datasets/johntukey/iran-earthquake</a></li>
+</ul>
+</li>
+<li><strong>تراز آب دریاچه ارومیه در یک قرن اخیر:</strong><ul>
+<li><code>Urmia Lake Water Level, Last Century</code></li>
+<li>آدرس: <a href="https://www.kaggle.com/datasets/mehrdat/urmia-lake-water-level-last-century" target="_blank" rel="noopener noreferrer">kaggle.com/datasets/mehrdat/urmia-lake-water-level-last-century</a></li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p><strong>دو روش دانلود فایل از Kaggle:</strong></p>
+<ul>
+<li><strong>روش ساده (مرورگر):</strong> وارد صفحه دیتاست در Kaggle شوید، روی دکمه <strong>Download</strong> بزنید، فایل <code>.zip</code> را از حالت فشرده خارج کنید و فایل CSV را داخل پوشه <code>data/raw/</code> پروژه بگذارید.</li>
+<li><strong>روش خودکار با کیلوکد:</strong> اگر به Kaggle متصل هستید، می‌توانید به کیلوکد بگویید با کتابخانه <code>kagglehub</code> فایل را مستقیم دانلود کرده و در پوشه <code>data/raw/</code> کپی کند.</li>
+</ul>
+</blockquote>
+<hr />
+<h3>۰.۵. گام اول عملی با کیلوکد: راه‌اندازی خودکار پروژه و نصب کتابخانه‌ها</h3>
+<p>یک پوشه خالی (مثلاً <code>session5_env_ai</code>) در VS Code باز کنید، فایل CSV دانلودشده از Kaggle را در آن قرار دهید (یا آماده بگذارید) و اولین پرامپت را به کیلوکد بدهید:</p>
+<blockquote>
+<p><strong>پرامپت ۱ (حالت <code>Code</code>):</strong>
+«می‌خواهیم یک پروژه حرفه‌ای علم داده روی یک دیتاست محیط زیستی بزرگ از Kaggle اجرا کنیم. لطفاً کارهای زیر را انجام بده:</p>
+<ol>
+<li>ساختار پوشه‌های <code>data/raw</code>، <code>data/processed</code>، <code>scripts</code>، <code>outputs/figures</code> و <code>outputs/reports</code> را بساز (اگر فایل CSV همین الان در ریشه پوشه است، آن را به <code>data/raw/</code> منتقل کن).</li>
+<li>بررسی کن محیط مجازی فعال باشد و مطمئن شو کتابخانه‌های <code>pandas</code>، <code>numpy</code>، <code>scipy</code>، <code>matplotlib</code> و <code>scikit-learn</code> نصب هستند (اگر نصب نیستند نصب کن).</li>
+<li>هیچ کدی برای تحلیل هنوز ننویس؛ فقط پس از آماده‌سازی، وضعیت محیط و نام و حجم فایل داخل <code>data/raw/</code> را به من گزارش بده.»</li>
+</ol>
+</blockquote>
+<h3>۰.۶. گام دوم عملی با کیلوکد: کالبدشکافی فایل بزرگ قبل از هر تصمیمی</h3>
+<p>هیچ‌وقت قبل از شناخت دقیق ستون‌ها، واحدها و مشکلات فایل بزرگ سراغ تحلیل نروید! حالا حالت کیلوکد را روی <strong><code>Ask</code></strong> (یا <code>Code</code> برای اجرای یک اسکریپت بررسی سریع) بگذارید:</p>
+<blockquote>
+<p><strong>پرامپت ۲ (حالت <code>Code</code>):</strong>
+«فایل CSV داخل <code>data/raw/</code> را با یک اسکریپت کوتاه بررسی کن (دقت کن چون فایل بزرگ است، کل فایل را در ترمینال چاپ نکن!). یک گزارش فارسی و تمیز به من بده شامل:</p>
+<ol>
+<li>تعداد دقیق سطرها، ستون‌ها و میزان حافظه RAM اشغال‌شده توسط DataFrame.</li>
+<li>نام تمام ستون‌ها، نوع داده آن‌ها و ۵ نمونه اول.</li>
+<li>بازه زمانی دقیق داده‌ها (اولین و آخرین تاریخ) و گام زمانی (ساعتی، روزانه یا ماهانه).</li>
+<li>درصد مقادیر گمشده (<code>Missing Values</code>) و تعداد سطرهای تکراری در هر ستون.</li>
+<li>به من پیشنهاد بده بهترین متغیر هدف (<code>Target</code>) برای پیش‌بینی با یادگیری ماشین در این دیتاست کدام ستون است و چرا؟»</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>چک‌لیست دانشجو پس از پرامپت ۲:</strong></p>
+<ul>
+<li>آیا فایل شما واقعاً ده‌ها یا صدها هزار ردیف دارد؟</li>
+<li>آیا ستون تاریخ به صورت متنی (<code>object</code>) خوانده شده و نیاز به تبدیل به <code>datetime</code> دارد؟</li>
+<li>متغیر هدف پیشنهادی کیلوکد (مثلاً دمای ساعتی/روزانه، رطوبت، بارش یا <span data-math="inline" data-tex="PM_{2.5}">PM_{2.5}</span>) از نظر منطقی برای شما جذاب است؟ اگر متغیر دیگری مدنظرتان است، همین الان تصمیم بگیرید!</li>
+</ul>
+</blockquote>
+<hr />
+<h2>فاز ۱: پالایش داده بزرگ و مهندسی ویژگی با Pandas (۲۵ دقیقه)</h2>
+<h3>۱.۱. در کار با دیتاست‌های بزرگ، Pandas چه قدرت‌هایی دارد؟</h3>
+<p>در جلسه چهارم کارهای ساده با Pandas انجام دادید. اما وقتی با یک فایل <strong>۲۱۰ هزار ردیفی</strong> روبه‌رو می‌شوید، این قابلیت‌های حرفه‌ای Pandas وارد میدان می‌شوند:</p>
+<ol>
+<li><strong>بهینه‌سازی حافظه (Memory Optimization / Downcasting):</strong> تبدیل ستون‌های اعشاری <code>float64</code> به <code>float32</code> و ستون‌های متنی تکراری به <code>category</code> می‌تواند مصرف حافظه RAM را تا <strong>۵۰٪ کاهش</strong> دهد و سرعت تحلیل و یادگیری ماشین را دوچندان کند.</li>
+<li><strong>پاکسازی هوشمند سری‌های زمانی:</strong><ul>
+<li>حذف ردیف‌های تکراری و مرتب‌سازی دقیق بر اساس زمان.</li>
+<li>شناسایی مقادیر فیزیکی غیرممکن (مثل رطوبت خارج از بازه <span data-math="inline" data-tex="[0, 100]">[0, 100]</span> یا سرعت باد منفی).</li>
+<li>پر کردن داده‌های گمشده با <strong>درون‌یابی زمانی (<code>Time Interpolation</code>)</strong> به جای جایگزینی ساده با میانگین کل سال!</li>
+</ul>
+</li>
+<li><strong>تجمیع زمانی (<code>Resampling</code>):</strong> یکی از قدرتمندترین ابزارهای Pandas در داده‌های بزرگ محیط زیستی است. از یک دیتاست <strong>ساعتی ۲۱۰ هزار ردیفی</strong> می‌توانیم با یک دستور، هم تحلیل ساعتی دقیق داشته باشیم و هم یک <strong>دیتاست روزانه</strong> (میانگین، حداقل و حداکثر دما، مجموع بارش روزانه) و یک <strong>دیتاست ماهانه/سالانه</strong> برای بررسی روندهای بلندمدت بسازیم.</li>
+<li><strong>مهندسی ویژگی (Feature Engineering):</strong> ساخت اطلاعات جدید از دل داده‌های خام تا مدل یادگیری ماشین بسیار باهوش‌تر شود:<ul>
+<li>استخراج <strong>سال، ماه، فصل، ساعت شبانه‌روز و روز هفته</strong> از تاریخ.</li>
+<li>ساخت ویژگی‌های <strong>دوره‌ای (Cyclical Features)</strong> با <span data-math="inline" data-tex="\\sin">\\sin</span> و <span data-math="inline" data-tex="\\cos">\\cos</span> برای ساعت و ماه (چون از نظر ریاضی ساعت ۲۳ به ساعت ۰ بسیار نزدیک است، اما عدد ۲۳ از ۰ خیلی دور است!).</li>
+<li>ساخت <strong>میانگین متحرک (Rolling Window)</strong> مثلاً ۲۴ ساعته یا ۷ روزه.</li>
+<li>ساخت <strong>ویژگی‌های تاخیری (Lag Features)</strong> مثل وضعیت ۱ ساعت قبل و ۲۴ ساعت قبل (<code>lag_1h</code>, <code>lag_24h</code>).</li>
+</ul>
+</li>
+</ol>
+<h3>۱.۲. اجرای پالایش و مهندسی ویژگی توسط کیلوکد</h3>
+<blockquote>
+<p><strong>پرامپت ۳ (حالت <code>Code</code>):</strong>
+«حالا اسکریپت <code>scripts/01_clean_and_engineer.py</code> را بنویس و اجرا کن تا فایل بزرگ داخل <code>data/raw/</code> را به شکل حرفه‌ای پالایش کند:</p>
+<ol>
+<li>ستون زمان را به <code>datetime</code> تبدیل کرده، ردیف‌های تکراری را حذف و بر اساس زمان مرتب کند.</li>
+<li>خطاهای فیزیکی غیرممکن (با توجه به نام و ماهیت ستون‌های همین دیتاست) را بررسی و اصلاح کند.</li>
+<li>مقادیر گمشده را با روش درون‌یابی زمانی (<code>interpolate(method='time')</code>) پر کند و گزارش دهد چه تغییراتی انجام شد.</li>
+<li>داده‌های پرت (Outliers) متغیر هدف اصلی را با روش <code>IQR</code> فقط در یک ستون بولی علامت‌گذاری کند (اما حذف نکند؛ چون رخدادهای حدی محیط زیستی مثل موج گرما یا طوفان بسیار مهم هستند!).</li>
+<li>ویژگی‌های مهندسی‌شده بسازد: <code>year</code>، <code>month</code>، <code>season</code>، <code>hour</code> (اگر داده ساعتی است)، ویژگی‌های دوره‌ای <code>sin/cos</code> برای ماه/ساعت، میانگین متحرک (<code>rolling</code>) و ویژگی‌های تاخیری (<code>lag_1</code> و <code>lag_24</code> برای داده ساعتی یا <code>lag_1</code> و <code>lag_7</code> برای داده روزانه) روی متغیر هدف.</li>
+<li>حافظه DataFrame را بهینه کند (مثلاً <code>float32</code>) و خروجی اصلی تمیزشده را با فرمت سریع <code>parquet</code> (یا <code>csv</code>) در <code>data/processed/cleaned_data.csv</code> ذخیره کند. علاوه بر آن، اگر داده ساعتی است، یک نسخه خلاصه‌شده روزانه هم با <code>resample('D')</code> در <code>data/processed/daily_summary.csv</code> ذخیره کند.</li>
+<li>در پایان، میزان کاهش حافظه RAM و خلاصه کارهای انجام‌شده را چاپ کن.»</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>چک‌لیست نظارت علمی روی خروجی ایجنت (فاز ۱):</strong></p>
+<ul>
+<li>آیا ایجنت واقعاً تعداد ردیف‌های حذف‌شده و پرشده را شفاف گزارش کرد؟</li>
+<li>از کیلوکد در حالت <code>Ask</code> بپرسید: <em>«چرا در این فایل از <code>Parquet</code> یا <code>float32</code> استفاده کردیم و چه تفاوتی در سرعت و حجم با فایل خام ایجاد شد؟»</em></li>
+<li>مطمئن شوید داده‌های پرت واقعی (مثل شدیدترین روز گرما یا آلودگی) به اشتباه حذف <strong>نشده‌اند</strong>.</li>
+</ul>
+</blockquote>
+<hr />
+<h2>فاز ۲: تحلیل‌های آماری پیشرفته با Pandas، SciPy و Scikit-learn (۳۵ دقیقه)</h2>
+<p>تا اینجا داده بزرگ ما تمیز و آماده شده است. در این بخش می‌خواهیم ببینیم چطور می‌توان با ترکیب <code>Pandas</code>، <code>SciPy</code> و ابزارهای آماری <code>Scikit-learn</code>، حقایق پنهان داخل صدها هزار ردیف داده را با دقت علمی بیرون کشید.</p>
+<h3>۲.۱. مفاهیم آماری پیشرفته‌ای که از ایجنت می‌خواهیم اجرا کند</h3>
+<ol>
+<li><p><strong>شکل توزیع: چولگی (Skewness) و کشیدگی (Kurtosis)</strong></p>
+<ul>
+<li>در داده‌های محیط زیستی (مثل بارش، سرعت باد یا آلودگی هوا)، داده‌ها معمولاً متقارن و نرمال نیستند؛ بلکه دارای دنباله بلند (چولگی شدید) هستند. بررسی چولگی به ما می‌گوید کجا باید به جای <strong>میانگین</strong> به <strong>میانه (Median)</strong> اعتماد کنیم.</li>
+</ul>
+</li>
+<li><p><strong>همبستگی پیرسون (<span data-math="inline" data-tex="r">r</span>) در برابر اسپیرمن (<span data-math="inline" data-tex="\\rho">\\rho</span>)</strong></p>
+<ul>
+<li><strong>پیرسون (<span data-math="inline" data-tex="r">r</span>):</strong> فقط روابط خطی مستقیم را می‌سنجد و به داده‌های پرت حساس است.</li>
+<li><strong>اسپیرمن (<span data-math="inline" data-tex="\\rho">\\rho</span>):</strong> بر اساس رتبه‌ها کار می‌کند و روابط <strong>غیرخطی یکنواخت</strong> را هم کشف می‌کند. مقایسه این دو عدد نشان می‌دهد کدام پدیده‌های محیط زیستی رابطه غیرخطی دارند.</li>
+</ul>
+</li>
+<li><p><strong>آزمون‌های فرض آماری (Hypothesis Testing با SciPy)</strong></p>
+<ul>
+<li>صرفاً دیدن تفاوت دو عدد در جدول کافی نیست؛ باید ثابت کنیم تفاوت <strong>از نظر آماری معنادار</strong> است و ناشی از شانس نیست!</li>
+<li><strong>آزمون کروسکال-والیس (Kruskal-Wallis):</strong> بررسی اینکه آیا تفاوت متغیر هدف بین ۴ فصل سال معنادار است یا نه.</li>
+<li><strong>آزمون تغییر اقلیم / مقایسه دو دهه (Mann-Whitney U یا Welch's t-test):</strong> مثلاً در دیتاست ۲۵ ساله قزوین، مقایسه دمای دهه اول (<code>2000–2009</code>) با سال‌های اخیر (<code>2015–2024</code>)! اگر <span data-math="inline" data-tex="p\\text{-value} &lt; 0.05">p\\text{-value} &lt; 0.05</span> باشد، فرض صفر (<span data-math="inline" data-tex="H_0">H_0</span> مبنی بر نبود تفاوت) رد می‌شود و شواهد آماری تغییر اقلیم در داده ثابت می‌شود.</li>
+</ul>
+</li>
+<li><p><strong>ابزارهای آماری و کشف الگو در <code>Scikit-learn</code> (فراتر از مدل‌های پیش‌بینی!)</strong>
+بسیاری فکر می‌کنند <code>Scikit-learn</code> فقط برای پیش‌بینی است، اما ابزارهای آماری فوق‌العاده‌ای دارد:</p>
+<ul>
+<li><p><strong>استانداردسازی (<code>StandardScaler</code>):</strong> تبدیل تمام ستون‌ها به نمره استاندارد <span data-math="inline" data-tex="Z">Z</span> با میانگین <span data-math="inline" data-tex="0">0</span> و انحراف معیار <span data-math="inline" data-tex="1">1</span> تا واحدهای مختلف (فشار هوا با عدد <span data-math="inline" data-tex="1013">1013</span> و سرعت باد با عدد <span data-math="inline" data-tex="3">3</span>) با هم قابل مقایسه شوند:</p>
+<div data-math="block" data-tex="z = \\frac{x - \\mu}{\\sigma}">z = \\frac{x - \\mu}{\\sigma}</div>
+</li>
+<li><p><strong>تحلیل مؤلفه‌های اصلی (<code>PCA</code>):</strong> فشرده‌سازی چندین متغیر محیط زیستی به ۲ مؤلفه اصلی تا ببینیم چند درصد از کل واریانس (اطلاعات) دیتاست توسط دو عامل کلیدی توضیح داده می‌شود.</p>
+</li>
+<li><p><strong>کشف ناهنجاری چندمتغیره (<code>IsolationForest</code>):</strong> برخلاف روش تک‌ستونی IQR، این الگوریتم <strong>همه متغیرها را همزمان</strong> بررسی می‌کند و روزها یا ساعات واقعاً غیرعادی و بحرانی (Extreme Weather Events) را کشف می‌کند.</p>
+</li>
+<li><p><strong>خوشه‌بندی خودکار (<code>KMeans</code>):</strong> دسته‌بندی خودکار تمام روزهای ۲۵ سال گذشته به چند «رژیم آب‌وهوایی» (مثلاً رژیم سرد و مرطوب، رژیم گرم و خشک، رژیم بادی و طوفانی) بدون اینکه قبلاً برچسبی به کامپیوتر داده باشیم!</p>
+</li>
+</ul>
+</li>
+</ol>
+<h3>۲.۲. اجرای تحلیل‌های آماری پیشرفته با کیلوکد</h3>
+<blockquote>
+<p><strong>پرامپت ۴ (حالت <code>Code</code>):</strong>
+«اسکریپت <code>scripts/02_advanced_stats.py</code> را بنویس و اجرا کن تا روی داده‌های تمیزشده داخل <code>data/processed/</code> تحلیل‌های آماری پیشرفته زیر را انجام دهد و گزارش کامل و خوانا (به همراه تفسیر کوتاه هر عدد) هم در ترمینال چاپ کند و هم در <code>outputs/reports/advanced_stats_report.md</code> ذخیره کند:</p>
+<ol>
+<li>جدول شاخص‌های توزیع (میانگین، میانه، انحراف معیار، صدک ۵ و ۹۵، چولگی و کشیدگی) برای متغیرهای عددی اصلی.</li>
+<li>مقایسه همبستگی <code>Pearson</code> و <code>Spearman</code> بین تمام متغیرها و متغیر هدف، و مشخص کردن اینکه در کدام متغیرها اختلاف این دو همبستگی زیاد است (نشانه رابطه غیرخطی).</li>
+<li>اجرای دو آزمون فرض آماری با <code>scipy.stats</code>:<ul>
+<li>آزمون <code>Kruskal-Wallis</code> برای بررسی معناداری تفاوت متغیر هدف بین ۴ فصل سال.</li>
+<li>مقایسه آماری نیمه اول بازه زمانی دیتاست با نیمه دوم آن (مثلاً سال‌های قدیم در برابر سال‌های اخیر با <code>Mann-Whitney U</code> یا <code>Welch's t-test</code>) برای بررسی وجود روند تغییر اقلیم یا تغییر شرایط محیط زیستی.</li>
+</ul>
+</li>
+<li>با استفاده از <code>scikit-learn</code> روی داده‌های استانداردشده (<code>StandardScaler</code>):<ul>
+<li>اجرای <code>PCA</code> و گزارش درصد واریانس توضیح‌داده‌شده توسط ۲ مؤلفه اول.</li>
+<li>اجرای <code>IsolationForest</code> (روی داده‌های روزانه یا نمونه مناسب تا سریع اجرا شود) برای کشف ۲٪ روزهای بحرانی و غیرعادی چندمتغیره، و لیست کردن ۵ تاریخ بحرانی برتر.</li>
+<li>اجرای <code>KMeans</code> (با <span data-math="inline" data-tex="k=4">k=4</span>) برای کشف ۴ رژیم محیط زیستی و چاپ میانگین ویژگی‌ها در هر خوشه.</li>
+</ul>
+</li>
+<li>ستون‌های نتیجه ناهنجاری و خوشه را به دیتاست روزانه (<code>data/processed/daily_summary.csv</code>) اضافه و ذخیره کن تا در مرحله بعد رسمشان کنیم.»</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>چک‌لیست نظارت علمی روی خروجی ایجنت (فاز ۲):</strong></p>
+<ul>
+<li>فایل <code>outputs/reports/advanced_stats_report.md</code> را باز کنید و بخوانید!</li>
+<li>آیا مقدار <span data-math="inline" data-tex="p\\text{-value}">p\\text{-value}</span> در آزمون مقایسه سال‌های قدیم و جدید زیر <span data-math="inline" data-tex="0.05">0.05</span> است؟ (در دیتاست قزوین ببینید میانگین دما در دهه اخیر چقدر نسبت به اوایل دهه ۲۰۰۰ بالا رفته است!)</li>
+<li>به جدول میانگین خوشه‌های <code>KMeans</code> نگاه کنید و با حالت <code>Ask</code> از کیلوکد بپرسید: <em>«بر اساس این جدول، برای هر کدام از ۴ خوشه کشف‌شده یک اسم علمی و توصیفی محیط زیستی پیشنهاد بده.»</em></li>
+</ul>
+</blockquote>
+<hr />
+<h2>فاز ۳: گالری نمودارها و سفارشی‌سازی حرفه‌ای با Matplotlib (۴۵ دقیقه)</h2>
+<p>در این بخش می‌خواهیم به دانشجوها نشان دهیم که <code>Matplotlib</code> وقتی به شکل حرفه‌ای هدایت شود، فقط یک ابزار کشیدن خط ساده نیست؛ بلکه یک <strong>استودیوی گرافیک علمی کامل</strong> است که می‌تواند هم داده‌های ۲۰۰ هزار ردیفی را بدون شلوغی نمایش دهد و هم داشبوردهای در حد مقالات بین‌المللی تولید کند.</p>
+<h3>۳.۱. چرا نباید از نمودارهای پیش‌فرض و خام استفاده کنیم؟</h3>
+<p>اگر فقط به ایجنت بگویید «یک نمودار بکش»، معمولاً یک نمودار ساده، شلوغ و با استایل قدیمی می‌کشد. اما وقتی شما به عنوان کارگردان داده، <strong>اصول طراحی و سفارشی‌سازی Matplotlib</strong> را در پرامپت مشخص کنید، نتیجه زمین تا آسمان فرق می‌کند:</p>
+<ul>
+<li><strong>استفاده از API شی‌گرا (<code>fig, ax = plt.subplots(...)</code>):</strong> کنترل دقیق روی تک‌تک اجزای نمودار.</li>
+<li><strong>مناسب برای داده بزرگ (Big Data Visualization):</strong> روی ۲۱۰ هزار نقطه اگر <code>scatter</code> ساده بکشید، یک لکه سیاه ناخوانا می‌شود! برای داده‌های بزرگ باید از <strong>نمودار چگالی شش‌ضلعی (<code>hexbin</code>)</strong> یا <strong>شفافیت کنترل‌شده (<code>alpha</code>)</strong> همراه با خطوط روند تجمیعی استفاده کرد.</li>
+<li><strong>حذف شلوغی بصری (Decluttering):</strong> حذف خطوط کادر بالا و راست (<code>Spines</code>)، شبکه (<code>Grid</code>) کمرنگ و خط‌چین، و فاصله‌گذاری خودکار (<code>constrained_layout=True</code>).</li>
+<li><strong>داستان‌سرایی روی نمودار (<code>Annotations</code> و <code>Spans</code>):</strong> مشخص کردن آستانه‌های بحرانی (مثلاً دمای بالای <span data-math="inline" data-tex="40^\\circ\\text{C}">40^\\circ\\text{C}</span> یا زیر صفر) با نواحی رنگی ملایم و اشاره با فلش به رکوردهای تاریخی.</li>
+<li><strong>پالت‌های رنگی علمی و استاندارد:</strong> استفاده از پالت‌هایی مثل <code>viridis</code>، <code>plasma</code>، <code>coolwarm</code> یا <code>RdBu_r</code> که هم زیبا هستند و هم برای افراد دارای کوررنگی خوانا هستند.</li>
+</ul>
+<h3>۳.۲. هفت نوع نمودار کاملاً متنوع که از کیلوکد می‌خواهیم بسازد</h3>
+<ol>
+<li><strong>سری زمانی بلندمدت چندلایه (<code>plot</code> + <code>fill_between</code> + <code>annotate</code>):</strong> نمایش روند کل بازه زمانی (مثلاً ۲۵ سال) با نوار حداقل/حداکثر، خط روند نرم‌شده (میانگین متحرک ۳۶۵ روزه) و فلش اشاره به گرم‌ترین و سردترین رکورد تاریخ دیتاست.</li>
+<li><strong>نمودار دو محوره (<code>twinx</code>):</strong> مقایسه همزمان دو متغیر با واحدهای متفاوت در طول ۱۲ ماه سال (مثلاً میانگین دما به صورت خطی و میانگین بارش یا رطوبت به صورت میله‌ای).</li>
+<li><strong>ترکیب Violin Plot و Boxplot فصلی:</strong> مقایسه کامل شکل توزیع، میانه و چارک‌ها در ۴ فصل سال.</li>
+<li><strong>هیت‌مپ دوگانه (ماتریس همبستگی با اعداد داخل سلول + هیت‌مپ ساعتی-ماهانه!):</strong> در داده‌های بزرگ ساعتی، رسم یک <strong>هیت‌مپ ۲۴ ساعت در ۱۲ ماه</strong> (<code>imshow</code>) الگوی شبانه‌روزی و فصلی اقلیم شهر را به شکلی خارق‌العاده نشان می‌دهد!</li>
+<li><strong>نمودار چگالی Hexbin مخصوص داده‌های بزرگ (<code>ax.hexbin</code>):</strong> نمایش توزیع همزمان ۲۰۰ هزار رکورد (مثلاً رابطه دما و رطوبت) بدون تداخل نقاط، همراه با مقیاس رنگی لگاریتمی و <code>colorbar</code>.</li>
+<li><strong>نمودار پراکندگی ۴ بعدی + ناهنجاری‌ها (<code>scatter</code> چندمتغیره):</strong> نمایش همزمان ۴ ویژگی (محور <span data-math="inline" data-tex="X">X</span>، محور <span data-math="inline" data-tex="Y">Y</span>، رنگ نقطه و اندازه نقطه) به همراه دورخط قرمز برای روزهای بحرانی کشف‌شده توسط <code>IsolationForest</code>.</li>
+<li><strong>داشبورد مدیریتی چندپنله (<code>GridSpec</code>):</strong> ترکیب ۴ نمودار مکمل (روند سالانه، هیستوگرام مقایسه دو دهه قدیم و جدید، خوشه‌های <code>KMeans</code> و فضای <code>PCA</code>) در یک پوستر گزارش واحد با کیفیت <code>300 DPI</code>.</li>
+</ol>
+<h3>۳.۳. تولید گالری نمودارها با کیلوکد</h3>
+<blockquote>
+<p><strong>پرامپت ۵ (حالت <code>Code</code>):</strong>
+«اسکریپت <code>scripts/03_visualizations.py</code> را <strong>فقط با استفاده از <code>matplotlib</code></strong> (به روش شی‌گرا <code>fig, ax</code> و بدون استفاده از <code>seaborn</code> یا <code>plotly</code>) بنویس و اجرا کن تا گالری زیر را از داده‌های تمیزشده تولید کرده و همه را با کیفیت <code>dpi=300</code> و طراحی در سطح مقالات علمی (حذف کادر بالا و راست، گرید ملایم، پالت رنگی شیک، برچسب محورها همراه با واحد دقیق، و <code>constrained_layout=True</code>) در <code>outputs/figures/</code> ذخیره کند:</p>
+<ol>
+<li><code>01_longterm_trend_records.png</code>: روند بلندمدت متغیر هدف با باند نوسان (<code>fill_between</code>)، خط میانگین متحرک بلندمدت، ناحیه هشدار حدی (<code>axhspan</code>) و فلش‌های <code>annotate</code> روی رکورد بیشینه و کمینه.</li>
+<li><code>02_dual_axis_monthly.png</code>: نمودار دو محوره (<code>twinx</code>) میانگین ماهانه متغیر هدف و یک متغیر مهم دیگر با ترکیب <code>Legend</code> دو محور.</li>
+<li><code>03_seasonal_violin_box.png</code>: ترکیب <code>violinplot</code> و <code>boxplot</code> برای مقایسه توزیع در ۴ فصل سال.</li>
+<li><code>04_correlation_and_calendar_heatmap.png</code>: یک تصویر دوپنلی با <code>imshow</code>: پنل چپ ماتریس همبستگی Spearman همراه با چاپ عدد داخل هر سلول (پالت <code>RdBu_r</code>) و پنل راست (در صورت ساعتی بودن داده) هیت‌مپ «ماه × ساعت شبانه‌روز» (یا «سال × ماه»).</li>
+<li><code>05_bigdata_hexbin.png</code>: نمودار <code>hexbin</code> روی تمام ردیف‌های دیتاست بزرگ (رابطه دو متغیر کلیدی مثل دما و رطوبت) با مقیاس رنگی لگاریتمی (<code>bins='log'</code>) و <code>colorbar</code>.</li>
+<li><code>06_4d_scatter_anomalies.png</code>: نمودار پراکندگی ۴ بُعدی روی داده‌های روزانه (محور X، محور Y، رنگ و اندازه بر اساس ۴ ویژگی مختلف) همراه با برجسته‌سازی روزهای ناهنجار کشف‌شده توسط <code>IsolationForest</code>.</li>
+<li><code>07_executive_dashboard.png</code>: یک داشبورد جامع ۲ در ۲ با <code>GridSpec</code> شامل: روند کلی، مقایسه هیستوگرام سال‌های قدیم در برابر سال‌های اخیر (تغییر اقلیم)، خوشه‌های <code>KMeans</code> و نمایش دو مؤلفه اول <code>PCA</code>.»</li>
+</ol>
+</blockquote>
+<h3>۳.۴. تمرین تعاملی سفارشی‌سازی Matplotlib با کیلوکد (۱۰ دقیقه)</h3>
+<p>حالا فایل‌های عکس داخل <code>outputs/figures/</code> را مستقیم در VS Code باز کنید و ببینید ایجنت چه ساخته است! هدف این تمرین آن است که ببینید چطور بدون نوشتن یک خط کد، صرفاً با <strong>بازخورد بصری به ایجنت</strong> می‌توانید نمودارها را به سلیقه خودتان سفارشی کنید. یکی از پرامپت‌های زیر را امتحان کنید:</p>
+<blockquote>
+<p><strong>پرامپت ۶-الف (تم تاریک و مدرن — حالت <code>Code</code>):</strong>
+«نمودار <code>01_longterm_trend_records.png</code> را بازطراحی کن و با نام <code>01_longterm_dark_edition.png</code> ذخیره کن: تم پس‌زمینه آن را به Dark Mode حرفه‌ای (<code>#0F172A</code>) تغییر بده، از رنگ‌های نئونی ملایم (فیروزه‌ای و نارنجی گرم) استفاده کن، زیرعنوان توضیحی (Subtitle) با آمار کلیدی زیر عنوان اصلی اضافه کن و در گوشه پایین راست منبع داده (<code>Source: Kaggle Dataset</code>) را بنویس.»</p>
+</blockquote>
+<blockquote>
+<p><strong>پرامپت ۶-ب (اصلاح اشکال بصری — حالت <code>Code</code>):</strong>
+«در نمودار <code>07_executive_dashboard.png</code> برچسب‌های محور تاریخ کمی به هم چسبیده‌اند و عنوان پنل‌ها کوچک است. لطفاً فونت عنوان‌ها را بزرگ‌تر کن، تاریخ‌ها را با زاویه ۳۵ درجه بچرخان، یک خط روند رگرسیونی خطی روی پنل اول اضافه کن و دوباره ذخیره کن.»</p>
+</blockquote>
+<p><em>(نکته برای فارسی‌نویسی: اگر خواستید عناوین نمودارها فارسی باشد، کافی است به کیلوکد بگویید: «پکیج‌های <code>arabic-reshaper</code> و <code>python-bidi</code> را نصب کن و یک تابع کمکی بساز تا تمام عناوین و برچسب‌های نمودار <code>07_executive_dashboard.png</code> را به فارسی استاندارد و با فونت مناسب بازنویسی و ذخیره کنی.»)</em></p>
+<hr />
+<h2>فاز ۴: ساخت و ارزیابی اولین مدل یادگیری ماشین با Scikit-learn (۴۵ دقیقه)</h2>
+<p>حالا می‌رسیم به نقطه اوج کارگاه! می‌خواهیم روی <strong>همان دیتاست بزرگی</strong> که از اول کلاس دانلود، پالایش، تحلیل آماری و مصورسازی کردیم، یک مدل <strong>یادگیری ماشین (Machine Learning)</strong> واقعی بسازیم تا آینده را پیش‌بینی کند.</p>
+<h3>۴.۱. اصول پایه‌ای یادگیری ماشین که هر کارگردان داده باید بداند</h3>
+<ol>
+<li><p><strong>یادگیری با نظارت (Supervised Learning):</strong>
+ما جدول داده‌های تاریخی را به دو بخش تقسیم می‌کنیم:</p>
+<ul>
+<li><strong>ویژگی‌ها یا ورودی‌ها (<span data-math="inline" data-tex="X">X</span>):</strong> اطلاعاتی که قبل از پیش‌بینی در اختیار داریم (مثل شرایط هواشناسی، فصل، ساعت، و مقادیر دیروز/ساعت قبل).</li>
+<li><strong>متغیر هدف (<span data-math="inline" data-tex="y">y</span>):</strong> عددی که می‌خواهیم مدل پیش‌بینی کند (مثلاً دمای فردا/ساعت بعد، یا غلظت آلاینده <span data-math="inline" data-tex="PM_{2.5}">PM_{2.5}</span>).
+چون خروجی یک عدد پیوسته است، مسئله ما از نوع <strong>رگرسیون (Regression)</strong> است.</li>
+</ul>
+</li>
+<li><p><strong>بزرگ‌ترین تله مبتدی‌ها: نشت داده (Data Leakage)!</strong></p>
+<ul>
+<li>اگر بخواهید «دمای امروز» را پیش‌بینی کنید و ستون «دمای حس‌شده امروز (<code>feels_like</code>)» یا «میانگین متحرکی که دمای امروز داخلش هست» را در <span data-math="inline" data-tex="X">X</span> بگذارید، مدل شما نمره <span data-math="inline" data-tex="99\\%">99\\%</span> می‌گیرد اما <strong>تقلب کرده است</strong>! چون در دنیای واقعی هنگام پیش‌بینی فردا، آن اطلاعات را ندارید.</li>
+<li><strong>وظیفه شما در کار با ایجنت:</strong> همیشه دقیق چک کنید کیلوکد چه ستون‌هایی را داخل <span data-math="inline" data-tex="X">X</span> گذاشته است و اجازه نشت داده ندهید!</li>
+</ul>
+</li>
+<li><p><strong>تقسیم زمانی داده (<code>Temporal Train / Test Split</code>):</strong></p>
+<ul>
+<li>هیچ‌وقت مدل را با همان داده‌ای که یاد گرفته امتحان نمی‌گیریم!</li>
+<li>در داده‌های محیط زیستی و سری زمانی، تقسیم را <strong>به ترتیب زمان</strong> (<code>shuffle=False</code>) انجام می‌دهیم: مثلاً <strong>۸۰٪ اول تاریخ (سال‌های <code>2000–2019</code>)</strong> برای آموزش مدل (<code>Train Set</code>) و <strong>۲۰٪ آخر (سال‌های <code>2020–2024</code>)</strong> که مدل هرگز ندیده، برای امتحان واقعی (<code>Test Set</code>).</li>
+</ul>
+</li>
+<li><p><strong>خط لوله استاندارد (<code>Pipeline</code>):</strong></p>
+<ul>
+<li>استانداردسازی داده‌ها (<code>StandardScaler</code>) باید داخل <code>Pipeline</code> باشد تا میانگین و انحراف معیار <strong>فقط</strong> از داده‌های <code>Train</code> محاسبه شود و اطلاعات آینده به گذشته نشت نکند.</li>
+</ul>
+</li>
+<li><p><strong>مقایسه دو خانواده الگوریتم:</strong></p>
+<ul>
+<li><p><strong>رگرسیون خطی (<code>LinearRegression</code>):</strong> ساده، بسیار سریع و قابل تفسیر؛ یک خط/صفحه صاف از میان داده‌ها عبور می‌دهد:</p>
+<div data-math="block" data-tex="\\hat{y} = w_1 x_1 + w_2 x_2 + \\dots + w_k x_k + b">\\hat{y} = w_1 x_1 + w_2 x_2 + \\dots + w_k x_k + b</div>
+</li>
+<li><p><strong>جنگل تصادفی (<code>RandomForestRegressor</code>):</strong> مجموعه‌ای از ده‌ها درخت تصمیم هوشمند که می‌توانند روابط پیچیده و <strong>غیرخطی</strong> طبیعت را کشف کنند (در داده‌های بزرگ از <code>n_jobs=-1</code> استفاده می‌کنیم تا همه هسته‌های CPU همزمان کار کنند).</p>
+</li>
+</ul>
+</li>
+<li><p><strong>چطور بفهمیم مدل ما دقیق است؟ (سنجه‌های ارزیابی)</strong></p>
+<ul>
+<li><p><strong>خطای مطلق میانگین (<span data-math="inline" data-tex="MAE">MAE</span>):</strong> به طور متوسط پیش‌بینی مدل چقدر با واقعیت اختلاف دارد؟ (درک آن بسیار ساده است چون هم‌واحد با <span data-math="inline" data-tex="y">y</span> است):</p>
+<div data-math="block" data-tex="MAE = \\frac{1}{n} \\sum_{i=1}^{n} |y_i - \\hat{y}_i|">MAE = \\frac{1}{n} \\sum_{i=1}^{n} |y_i - \\hat{y}_i|</div>
+</li>
+<li><p><strong>جذر میانگین مربعات خطا (<span data-math="inline" data-tex="RMSE">RMSE</span>):</strong> خطاهای بزرگ و فاحش را شدیدتر جریمه می‌کند:</p>
+<div data-math="block" data-tex="RMSE = \\sqrt{\\frac{1}{n} \\sum_{i=1}^{n} (y_i - \\hat{y}_i)^2}">RMSE = \\sqrt{\\frac{1}{n} \\sum_{i=1}^{n} (y_i - \\hat{y}_i)^2}</div>
+</li>
+<li><p><strong>ضریب تعیین (<span data-math="inline" data-tex="R^2">R^2</span>):</strong> نشان می‌دهد مدل چند درصد از رفتار متغیر هدف را توانسته یاد بگیرد (<span data-math="inline" data-tex="1">1</span> یعنی بی‌نقص، <span data-math="inline" data-tex="0">0</span> یعنی مدل هیچ بهتر از حدس زدن یک عدد ثابت نیست):</p>
+<div data-math="block" data-tex="R^2 = 1 - \\frac{\\sum_{i=1}^{n} (y_i - \\hat{y}_i)^2}{\\sum_{i=1}^{n} (y_i - \\bar{y})^2}">R^2 = 1 - \\frac{\\sum_{i=1}^{n} (y_i - \\hat{y}_i)^2}{\\sum_{i=1}^{n} (y_i - \\bar{y})^2}</div>
+</li>
+</ul>
+</li>
+</ol>
+<h3>۴.۲. طراحی نقشه مدل با حالت <code>Architect</code> قبل از اجرا (حرکت حرفه‌ای!)</h3>
+<p>قبل از اینکه کیلوکد کد یادگیری ماشین را بنویسد، مثل یک تیم مهندسی حرفه‌ای، اول در حالت <strong><code>Ask</code></strong> یا <strong><code>Architect</code></strong> از او برنامه و لیست ویژگی‌ها را می‌خواهیم تا جلوی نشت داده را بگیریم:</p>
+<blockquote>
+<p><strong>پرامپت ۷ (حالت <code>Ask</code> یا <code>Architect</code>):</strong>
+«می‌خواهیم روی دیتاست تمیزشده داخل <code>data/processed/</code> یک مدل یادگیری ماشین ساده با <code>scikit-learn</code> برای پیش‌بینی متغیر هدف اصلی (مثلاً پیش‌بینی مقدار روز بعد یا ساعت بعد) بسازیم. قبل از نوشتن کد، به من پیشنهاد بده:</p>
+<ol>
+<li>دقیقاً چه ستون‌هایی در <span data-math="inline" data-tex="X">X</span> باشند و کدام ستون‌ها به دلیل خطر <strong>نشت داده (Data Leakage)</strong> حتماً باید حذف شوند؟</li>
+<li>با توجه به حجم دیتاست ما، بهتر است مدل را روی کل داده‌های ساعتی آموزش دهیم یا روی نسخه روزانه (<code>daily_summary.csv</code>) تا هم دقیق باشد و هم در کمتر از یک دقیقه اجرا شود؟»</li>
+</ol>
+</blockquote>
+<h3>۴.۳. ساخت، مقایسه و مصورسازی مدل یادگیری ماشین با کیلوکد</h3>
+<p>پس از تایید لیست ویژگی‌ها (مطمئن شدن از نبود نشت داده)، این پرامپت را در حالت <strong><code>Code</code></strong> اجرا می‌کنیم:</p>
+<blockquote>
+<p><strong>پرامپت ۸ (حالت <code>Code</code>):</strong>
+«عالی است! حالا بر اساس همان طرح بدون نشت داده، اسکریپت <code>scripts/04_ml_prediction.py</code> را بنویس و اجرا کن تا کارهای زیر را با <code>scikit-learn</code> و <code>matplotlib</code> انجام دهد:</p>
+<ol>
+<li>داده‌ها را به ترتیب زمان (<code>shuffle=False</code>) به ۸۰٪ آموزش (<code>Train</code>) و ۲۰٪ آزمون (<code>Test</code>) تقسیم کند و بازه تاریخی دقیق هر دو مجموعه را چاپ کند.</li>
+<li>یک مدل خط پایه بسیار ساده (Baseline مثل پیش‌بینی مقدار روز/ساعت قبل بدون مدل پیچیده) به همراه دو مدل یادگیری ماشین آموزش دهد:<ul>
+<li>مدل ۱: <code>LinearRegression</code> داخل یک <code>Pipeline</code> همراه با <code>StandardScaler</code>.</li>
+<li>مدل ۲: <code>RandomForestRegressor</code> (با پارامترهای منطقی مثل <code>n_estimators=150</code>, <code>max_depth=12</code>, <code>n_jobs=-1</code>, <code>random_state=42</code> برای سرعت و جلوگیری از بیش‌برازش).</li>
+</ul>
+</li>
+<li>عملکرد هر سه روش را روی داده‌های آزمون (<code>Test</code>) با معیارهای <code>MAE</code>، <code>RMSE</code> و <code>R2</code> مقایسه کرده، جدول مقایسه را هم در ترمینال چاپ کند و هم در <code>outputs/reports/ml_metrics.md</code> ذخیره کند.</li>
+<li>یک تصویر ارزیابی ۴ پنلی حرفه‌ای با <code>matplotlib</code> در <code>outputs/figures/08_ml_evaluation.png</code> (<code>dpi=300</code>) بسازد شامل:<ul>
+<li>پنل A: مقایسه سری زمانی مقدار واقعی و پیش‌بینی مدل برتر روی بخشی از دوره آزمون (مثلاً ۹۰ روز آخر).</li>
+<li>پنل B: نمودار پراکندگی واقعی در برابر پیش‌بینی همراه با خط ایده‌آل <span data-math="inline" data-tex="y = x">y = x</span> و نمایش <span data-math="inline" data-tex="R^2">R^2</span> و <span data-math="inline" data-tex="MAE">MAE</span> در کادر.</li>
+<li>پنل C: نمودار <strong>باقیمانده‌ها (Residuals: <span data-math="inline" data-tex="y - \\hat{y}">y - \\hat{y}</span>)</strong> برای بررسی اینکه آیا خطاهای مدل تصادفی هستند یا سوگیری (Bias) دارند.</li>
+<li>پنل D: نمودار میله‌ای افقی <strong>اهمیت ویژگی‌ها (Feature Importance)</strong> از مدل <code>RandomForest</code>.</li>
+</ul>
+</li>
+<li>در پایان، ۲ سناریوی فرضی (What-If) واقع‌گرایانه (مثلاً یک روز سرد زمستانی در برابر یک روز گرم تابستانی) تعریف کند و پیش‌بینی مدل برتر را برای هر دو چاپ کند.»</li>
+</ol>
+</blockquote>
+<h3>۴.۴. تفسیر هوشمندانه نتایج با کمک ایجنت (مهارت تحلیلگر داده)</h3>
+<p>پس از اجرای کد توسط کیلوکد، نمودار <code>08_ml_evaluation.png</code> و جدول <code>ml_metrics.md</code> را بررسی کنید و از کیلوکد در حالت <strong><code>Ask</code></strong> بخواهید مثل یک مشاور علم داده نتایج را نقد کند:</p>
+<blockquote>
+<p><strong>پرامپت ۹ (حالت <code>Ask</code>):</strong>
+«نتایج فایل <code>outputs/reports/ml_metrics.md</code> و اهمیت ویژگی‌ها را تحلیل کن و به زبان ساده به من بگو:</p>
+<ol>
+<li>آیا مدل‌های یادگیری ماشین ما واقعاً بهتر از مدل خط پایه (Baseline) عمل کردند؟</li>
+<li>آیا بین <code>LinearRegression</code> و <code>RandomForest</code> تفاوت معناداری بود؟ این تفاوت چه چیزی درباره خطی یا غیرخطی بودن پدیده محیط زیستی ما می‌گوید؟</li>
+<li>مهم‌ترین عامل در پیش‌بینی چه بود و اگر بخواهیم دقت مدل را در آینده بیشتر کنیم، چه ویژگی‌ها یا داده‌های جدیدی باید اضافه کنیم؟»</li>
+</ol>
+</blockquote>
+<hr />
+<h2>فاز ۵: پروژه شخصی دانشجو و چالش‌های امتیازی با ایجنت (۱۵ دقیقه)</h2>
+<h3>۵.۱. چک‌لیست تحویل پروژه شخصی (روی دیتاست Kaggle انتخابی خودتان)</h3>
+<p>هر دانشجو باید کل این مسیر را <strong>بدون کدنویسی دستی و صرفاً با هدایت هوشمندانه کیلوکد</strong> روی دیتاست محیط زیستی انتخابی خودش از Kaggle اجرا کرده و یک گزارش نهایی تمیز تحویل دهد:</p>
+<ul>
+<li><strong>گام ۱ (داده بزرگ):</strong> دانلود دیتاست محیط زیستی ایران از Kaggle و دریافت گزارش شناخت اولیه با کیلوکد.</li>
+<li><strong>گام ۲ (Pandas):</strong> تولید دیتاست پالایش‌شده و مهندسی‌شده (همراه با مدیریت داده‌های گمشده، ثبت داده‌های پرت و ساخت ویژگی‌های زمانی/تاخیری).</li>
+<li><strong>گام ۳ (آمار پیشرفته):</strong> دریافت گزارش <code>advanced_stats_report.md</code> شامل چولگی، مقایسه پیرسون/اسپیرمن، حداقل یک آزمون فرض آماری (<code>SciPy</code>)، و کشف ناهنجاری یا خوشه‌بندی (<code>Scikit-learn</code>).</li>
+<li><strong>گام ۴ (Matplotlib):</strong> ساخت حداقل <strong>۵ نوع نمودار کاملاً متفاوت</strong> + <strong>۱ داشبورد چندپنله</strong> با کیفیت <code>300 DPI</code> و حداقل یک بار سفارشی‌سازی تعاملی (مثل تغییر تم، فونت یا افزودن حاشیه‌نویسی).</li>
+<li><strong>گام ۵ (Scikit-learn ML):</strong> ساخت و مقایسه <code>Baseline</code>، <code>LinearRegression</code> و <code>RandomForestRegressor</code> بدون نشت داده، و تولید نمودار ارزیابی ۴ پنلی.</li>
+</ul>
+<h3>۵.۲. سه چالش امتیازی برای تمرین قدرت کامل ایجنت (اختیاری / خودآموز)</h3>
+<p>اگر پروژه اصلی را تمام کردید، یکی از چالش‌های زیر را صرفاً با یک پرامپت دقیق به کیلوکد بدهید و نتیجه‌اش را ببینید:</p>
+<ol>
+<li><strong>چالش مدل سوم:</strong> از کیلوکد بخواهید یک مدل پیشرفته‌تر مثل <code>HistGradientBoostingRegressor</code> (از خود <code>Scikit-learn</code> که برای دیتاست‌های بزرگ بسیار سریع است!) اضافه کند و ببیند آیا خطای <span data-math="inline" data-tex="MAE">MAE</span> باز هم کمتر می‌شود؟</li>
+<li><strong>چالش مسئله دسته‌بندی (Classification):</strong> به جای پیش‌بینی عدد دقیق (مثلاً دمای فردا یا <span data-math="inline" data-tex="PM_{2.5}">PM_{2.5}</span>)، از کیلوکد بخواهید مسئله را به دسته‌بندی تبدیل کند (مثلاً پیش‌بینی «آیا فردا باران می‌بارد یا نه؟» یا «آیا هوای فردا ناسالم است یا سالم؟») و <strong>ماتریس درهم‌ریختگی (Confusion Matrix)</strong> را با <code>Matplotlib</code> رسم کند.</li>
+<li><strong>چالش گزارش مدیریتی خودکار:</strong> از کیلوکد بخواهید تمام یافته‌های آماری، جدول‌های عملکرد مدل و لینک تصاویر نمودارها را در یک فایل <code>FINAL_REPORT.md</code> جمع‌آوری کند تا یک گزارش پژوهشی آماده ارائه داشته باشید!</li>
+</ol>
+<hr />
+<h2>راهنمای سریع عیب‌یابی با حالت <code>Debug</code> در کیلوکد</h2>
+<p>وقتی بدون کدنویسی دستی با دیتاست‌های بزرگ و واقعی کار می‌کنید، برخورد با خطا کاملاً طبیعی است! به جای نگرانی، حالت کیلوکد را به <strong><code>Debug</code></strong> تغییر دهید و یکی از پرامپت‌های زیر را بدهید:</p>
+<table>
+<thead>
+<tr>
+<th>مشکلی که می‌بینید</th>
+<th>پرامپت سریع برای حالت <code>Debug</code> در کیلوکد</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>کد خیلی کند اجرا می‌شود یا RAM پر می‌شود</strong></td>
+<td>«این اسکریپت روی دیتاست ۲۰۰ هزار ردیفی کند است. آن را پروفایل کن، از <code>float32</code>، <code>n_jobs=-1</code> یا نمونه‌برداری هوشمند برای بخش سنگین استفاده کن و دوباره اجرا کن.»</td>
+</tr>
+<tr>
+<td><strong>خطای <code>ValueError: Input X contains NaN</code></strong></td>
+<td>«به دلیل ساخت ویژگی‌های <code>lag</code> یا وجود مقادیر گمشده، Scikit-learn خطای <code>NaN</code> می‌دهد. ریشه خطا را توضیح بده و با <code>SimpleImputer</code> داخل <code>Pipeline</code> یا حذف ردیف‌های ابتدایی اصلاحش کن.»</td>
+</tr>
+<tr>
+<td><strong>ضریب <span data-math="inline" data-tex="R^2">R^2</span> مشکوک است (خیلی نزدیک به <code>1.00</code> یا منفی!)</strong></td>
+<td>«ضریب <span data-math="inline" data-tex="R^2">R^2</span> مدل ما غیرعادی به نظر می‌رسد. چک کن آیا <strong>نشت داده (Data Leakage)</strong> رخ داده یا ترتیب زمانی داده‌ها به هم ریخته است؟ بررسی و اصلاح کن.»</td>
+</tr>
+<tr>
+<td><strong>نمودار Matplotlib شلوغ یا ناخواناست</strong></td>
+<td>«نمودار <code>[نام فایل]</code> را بررسی کن؛ برچسب‌ها روی هم افتاده‌اند و نقاط خیلی شلوغ‌اند. چیدمان، اندازه فونت و نوع نمایش (مثلاً <code>hexbin</code> یا <code>resample</code>) را اصلاح کن تا کاملاً خوانا شود.»</td>
+</tr>
+</tbody></table>
+<hr />
+<h2>جمع‌بندی جلسه پنجم: از کاربر ابزار تا کارگردان علم داده</h2>
+<p>در این جلسه بدون نوشتن حتی یک خط کد دستی، اما با <strong>فهم دقیق مفاهیم علمی</strong> و <strong>هدایت هوشمندانه ایجنت کیلوکد</strong>، یک چرخه کامل علم داده روی یک فایل بزرگ واقعی از Kaggle پیاده کردیم:</p>
+<ul>
+<li><strong><code>Pandas</code></strong> را در مقیاس واقعی دیدیم: مدیریت صدها هزار ردیف، کاهش مصرف حافظه، تجمیع زمانی (<code>Resampling</code>) و مهندسی ویژگی.</li>
+<li><strong><code>SciPy</code> و <code>Scikit-learn</code></strong> را در تحلیل آماری پیشرفته دیدیم: اثبات آماری تفاوت‌ها و تغییر اقلیم، تشخیص روابط غیرخطی، کشف ناهنجاری چندمتغیره و خوشه‌بندی خودکار.</li>
+<li><strong><code>Matplotlib</code></strong> را در سطح حرفه‌ای دیدیم: از نمودارهای مخصوص داده‌های بزرگ (<code>hexbin</code>) و هیت‌مپ‌های تقویمی تا داشبوردهای مدیریتی <code>GridSpec</code> و سفارشی‌سازی کامل.</li>
+<li><strong><code>Scikit-learn (ML)</code></strong> را به شکل اصولی تجربه کردیم: جلوگیری از نشت داده، تقسیم زمانی، <code>Pipeline</code>، مقایسه مدل‌ها و تفسیر خطاها.</li>
+</ul>`,
+  },
 ];

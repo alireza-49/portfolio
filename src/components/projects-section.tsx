@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { ArrowUpLeft, Circle, Plus } from "lucide-react";
 import { cn } from "cn";
+import { PressChapter } from "@/components/press-chapter";
+import { PrintedHeading } from "@/components/printed-heading";
 
 type Tone = "coral" | "teal" | "mustard";
 
@@ -172,7 +174,7 @@ function BrowserChrome({
       </span>
       {compact ? null : (
         <span className='flex items-center gap-1 font-mono text-[0.5625rem] font-black tracking-wide text-teal-craft'>
-          <span className='size-[0.3125rem] animate-pulse rounded-full bg-teal-craft' />
+          <span className='live-ink size-[0.3125rem] animate-pulse rounded-full bg-teal-craft' />
           LIVE
         </span>
       )}
@@ -213,7 +215,7 @@ function LiveLink({
       target='_blank'
       rel='noopener noreferrer'
       className={cn(
-        "group/link inline-flex shrink-0 items-center gap-1.5 rounded-full border-[2px] border-indigo-ink px-3 py-1 text-[0.6875rem] font-extrabold text-white shadow-craft-sm transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5",
+        "group/link inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border-[2px] border-indigo-ink px-3 py-1.5 text-[0.6875rem] font-extrabold text-white shadow-craft-sm transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5",
         TONE_BAR[tone],
         className,
       )}
@@ -226,7 +228,7 @@ function LiveLink({
 
 function FeaturedCard() {
   return (
-    <article className='group relative'>
+    <article className='press-in press-in--sheet press-shot-host group relative'>
       <div className='craft-card grid grid-cols-1 overflow-hidden rounded-sm bg-paper-light lg:grid-cols-[1.2fr_1fr]'>
         <a
           href={FEATURED.url}
@@ -236,7 +238,10 @@ function FeaturedCard() {
           className='relative block border-b-[2.5px] border-indigo-ink bg-paper-dim lg:border-b-0 lg:border-e-[2.5px]'
         >
           <BrowserChrome host={FEATURED.host} />
-          <div className='relative aspect-[16/9] overflow-hidden'>
+          <div className='press-shot relative aspect-[16/9] overflow-hidden'>
+            {/* The screenshot develops as the card enters: it settles from
+                just-too-close instead of being panned by the scroll, which cost
+                a transform on every image while the page moved. */}
             <Image
               src={FEATURED.shot.src}
               alt={FEATURED.shot.alt}
@@ -245,6 +250,21 @@ function FeaturedCard() {
               sizes='(min-width: 1024px) 46rem, 100vw'
               className='object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]'
             />
+            {/* The second impression: the same frame, off-register, multiplies
+                into the paper and settles as the card enters. Decorative, so
+                it is inert and never announced. */}
+            <span aria-hidden className='press-ghost'>
+              <Image
+                src={FEATURED.shot.src}
+                alt=''
+                fill
+                sizes='(min-width: 1024px) 46rem, 100vw'
+                className='object-cover object-top'
+              />
+            </span>
+            <span aria-hidden className='press-scan'>
+              <span className='press-scan__band' />
+            </span>
           </div>
 
           {FEATURED.inset ? (
@@ -263,7 +283,7 @@ function FeaturedCard() {
           ) : null}
         </a>
 
-        <div className='flex flex-col p-5 sm:p-7'>
+        <div className='press-counter flex flex-col p-5 sm:p-7'>
           <div className='flex flex-wrap items-center justify-between gap-2'>
             {/* Persian digits and words stay in the body face — mono breaks the joins. */}
             <span className='text-[0.6875rem] font-bold text-indigo-light'>
@@ -343,7 +363,7 @@ function FeaturedCard() {
 
 function ProjectCard({ project }: { project: Project }) {
   return (
-    <article className='group relative'>
+    <article className='press-shot-host group relative'>
       <div className='craft-card flex h-full flex-col overflow-hidden rounded-sm bg-paper-light'>
         <a
           href={project.url}
@@ -353,7 +373,7 @@ function ProjectCard({ project }: { project: Project }) {
           className='block'
         >
           <BrowserChrome host={project.host} />
-          <div className='relative aspect-[16/10] overflow-hidden bg-paper-dim'>
+          <div className='press-shot relative aspect-[16/10] overflow-hidden bg-paper-dim'>
             <Image
               src={project.shot.src}
               alt={project.shot.alt}
@@ -361,10 +381,28 @@ function ProjectCard({ project }: { project: Project }) {
               sizes='(min-width: 768px) 38rem, 100vw'
               className='object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]'
             />
+            <span aria-hidden className='press-ghost'>
+              <Image
+                src={project.shot.src}
+                alt=''
+                fill
+                sizes='(min-width: 768px) 38rem, 100vw'
+                className='object-cover object-top'
+              />
+            </span>
+            <span aria-hidden className='press-scan'>
+              <span className='press-scan__band' />
+            </span>
             <span
               aria-hidden
               className='pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-indigo-ink/25 to-transparent'
             />
+            <span
+              aria-hidden
+              className='press-index end-2 bottom-2 rounded-full border-[2px] border-indigo-ink bg-paper px-2 py-0.5 text-[0.6875rem] font-black text-indigo-ink shadow-craft-sm'
+            >
+              {project.index}
+            </span>
           </div>
         </a>
 
@@ -445,7 +483,7 @@ function NextProjectCard() {
         <div className='dot-grid relative flex aspect-[16/10] flex-col items-center justify-center gap-2 bg-paper/70 px-6 text-center'>
           <span
             aria-hidden
-            className='flex size-11 items-center justify-center rounded-full border-[2px] border-dashed border-indigo-ink/45 text-indigo-ink/60'
+            className='press-drift flex size-11 items-center justify-center rounded-full border-[2px] border-dashed border-indigo-ink/45 text-indigo-ink/60'
           >
             <Plus className='size-5' />
           </span>
@@ -506,31 +544,39 @@ export function ProjectsSection() {
   return (
     <section
       id='projects-container'
-      className='w-full scroll-mt-16 border-b-[2.5px] border-indigo-ink bg-paper px-4 py-12 sm:px-8 lg:px-12'
+      className='press-sheet w-full scroll-mt-16 border-b-[2.5px] border-indigo-ink bg-paper px-4 py-12 sm:px-8 lg:px-12'
     >
+      <PressChapter word='نمونه' />
+      <span
+        aria-hidden
+        className='press-plate end-6 top-4 h-32 w-44 -rotate-2 border-2 border-dashed border-teal-craft/30 bg-teal-craft/5'
+      />
       <div className='mx-auto flex max-w-7xl flex-col gap-10'>
-        <div className='flex flex-col justify-between gap-4 border-b-[2px] border-indigo-ink pb-6 md:flex-row md:items-end'>
+        <div className='press-reg-host flex flex-col justify-between gap-4 border-b-[2px] border-indigo-ink pb-6 md:flex-row md:items-end'>
           <div className='flex flex-col gap-2'>
             <span
               dir='ltr'
-              className='w-fit font-mono text-[0.6875rem] font-black tracking-widest text-coral'
+              className='press-in w-fit font-mono text-[0.6875rem] font-black tracking-widest text-coral'
             >
               PORTFOLIO // 04 LIVE PRODUCTS
             </span>
             <h2 className='text-[1.625rem] font-black text-indigo-ink sm:text-[2.125rem]'>
-              کارهایی که واقعاً آنلاین‌اند
+              <PrintedHeading text='کارهایی که واقعاً آنلاین‌اند' />
             </h2>
           </div>
 
-          <p className='max-w-xl text-sm leading-relaxed text-indigo-light md:text-end'>
+          <p className='press-in press-later max-w-xl text-sm leading-relaxed text-indigo-light md:text-end'>
             چهار محصول واقعی که از صفر طراحی و توسعه داده‌ام — از یک سایت‌ساز
             کامل تا آکادمی آموزشی. روی هرکدام بزن و زنده ببینش.
           </p>
+          <span aria-hidden className='press-reg'>
+            <span className='press-reg__band' />
+          </span>
         </div>
 
         <FeaturedCard />
 
-        <div className='grid grid-cols-1 gap-8 md:grid-cols-2'>
+        <div className='press-stagger grid grid-cols-1 gap-8 md:grid-cols-2'>
           {REST.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}

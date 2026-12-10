@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Coffee, Menu } from "lucide-react";
 import Link from "next/link";
 import { BrandMarkButton } from "@/components/brand-mark";
@@ -27,11 +27,63 @@ const NAV_LINKS: NavLink[] = [
 
 const CREATE_LINK: NavLink = { href: "/create", label: "ساخت آنلاین" };
 
+/**
+ * The sheet's chapters, in reading order. The header stamps the one the reader
+ * is inside — the page finally says where you are, in the same voice as the
+ * printing on it.
+ */
+const CHAPTERS = [
+  { id: "why-me-section", word: "چرا" },
+  { id: "projects-container", word: "کارها" },
+  { id: "estimator-section", word: "برآورد" },
+  { id: "contact-section", word: "تماس" },
+] as const;
+
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [chapter, setChapter] = useState<string | null>(null);
 
+  /**
+   * One observer, one state change per crossing: the stamp follows the section
+   * that has reached the middle of the viewport. Nothing here runs per frame,
+   * and a page without these sections (every other route) never even builds one.
+   */
+  useEffect(() => {
+    const zones = CHAPTERS.map((entry) => entry.id).filter(
+      (id) => document.getElementById(id) !== null,
+    );
+    if (!zones.length) return;
+
+    const words = new Map<string, string>(
+      CHAPTERS.map((entry) => [entry.id, entry.word]),
+    );
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const word = words.get(entry.target.id);
+          if (word) setChapter(word);
+        }
+      },
+      // A thin band across the middle of the viewport: whichever section owns
+      // it is the one the reader is inside.
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+
+    for (const id of zones) {
+      const zone = document.getElementById(id);
+      if (zone) io.observe(zone);
+    }
+
+    return () => io.disconnect();
+  }, []);
+
+  /* A nearly opaque sheet instead of `backdrop-blur`: a full-width blur is
+     sampled again on every scroll frame, and on a phone that was one of the
+     most expensive pixels on the page for a difference nobody can see. */
   return (
-    <header className='fixed inset-x-0 top-0 z-50 border-b-[2.5px] border-indigo-ink bg-paper/90 backdrop-blur-md'>
+    <header className='fixed inset-x-0 top-0 z-50 border-b-[2.5px] border-indigo-ink bg-paper/95'>
       <div className='mx-auto flex h-15 max-w-7xl flex-nowrap items-center justify-between gap-4 px-4 sm:px-8'>
         <div className='flex shrink-0 items-center gap-3'>
           <div className='relative flex items-center'>
@@ -41,14 +93,14 @@ export function SiteHeader() {
               className='size-13 rounded-sm border-[1.5px] border-indigo-ink bg-mustard/30 p-1 text-indigo-ink shadow-craft-inset hover:bg-mustard/30 hover:text-indigo-ink'
             />
             <span className='absolute -top-1 -right-1 flex h-2.5 w-2.5'>
-              <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-craft opacity-75' />
+              <span className='live-ink live-ink-halo absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-craft opacity-75' />
               <span className='relative inline-flex h-2.5 w-2.5 rounded-full bg-teal-craft' />
             </span>
           </div>
           <div className='flex flex-col'>
             <Link
               href='/'
-              className='font-display text-base leading-tight font-black tracking-tight text-indigo-ink transition-colors hover:text-coral sm:text-lg'
+              className='inline-flex items-center py-1.5 font-display text-base leading-tight font-black tracking-tight text-indigo-ink transition-colors hover:text-coral sm:text-lg'
             >
               وب دیزاین فیل
             </Link>
@@ -88,7 +140,7 @@ export function SiteHeader() {
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
               aria-label='منوی ناوبری'
-              className='craft-btn flex size-9 items-center justify-center rounded-sm border-[2.5px] border-indigo-ink bg-paper-light text-indigo-ink lg:hidden'
+              className='craft-btn flex size-11 items-center justify-center rounded-sm border-[2.5px] border-indigo-ink bg-paper-light text-indigo-ink lg:hidden'
             >
               <Menu className='size-4' />
             </SheetTrigger>
@@ -131,6 +183,16 @@ export function SiteHeader() {
           </Sheet>
         </div>
       </div>
+      <span aria-hidden className='site-header__ink' />
+      {chapter ? (
+        <div className='pointer-events-none absolute inset-x-0 -bottom-[1.15rem] flex justify-start px-4 sm:px-8'>
+          {/* Remounted on every change, so the stamp thumps in each time the
+              sheet turns a page. */}
+          <span key={chapter} aria-hidden className='site-chapter'>
+            {chapter}
+          </span>
+        </div>
+      ) : null}
     </header>
   );
 }

@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { cn } from "cn";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { PressChapter } from "@/components/press-chapter";
+import { PrintedHeading } from "@/components/printed-heading";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -208,17 +210,25 @@ export function ContactSection() {
   const locked = lockRemaining > 0;
 
   /*
-   * One send per browser every ten minutes. The stored timestamp is re-read
-   * each second, so a send from another tab locks this one too, and a reload
-   * keeps counting instead of handing out a fresh attempt.
+   * One send per browser every ten minutes. The stored timestamp is read once on
+   * mount and then only while a lock actually exists, so an idle visitor pays
+   * nothing: a permanent one-second interval kept the page (and its battery)
+   * awake on phones that never sent anything.
    */
   useEffect(() => {
-    const tick = () =>
+    const read = () =>
       setLockRemaining(sendLockRemaining(readPendingContact()));
-    tick();
-    const timer = window.setInterval(tick, 1000);
-    return () => window.clearInterval(timer);
+    read();
   }, []);
+
+  useEffect(() => {
+    if (!locked) return;
+    const timer = window.setInterval(
+      () => setLockRemaining(sendLockRemaining(readPendingContact())),
+      1000,
+    );
+    return () => window.clearInterval(timer);
+  }, [locked]);
 
   // The studio CTA navigates to `/#contact-section`; scroll once the home page
   // has painted so the visitor lands on the form, not the hero.
@@ -314,20 +324,28 @@ export function ContactSection() {
   return (
     <section
       id="contact-section"
-      className="w-full scroll-mt-16 bg-paper px-4 py-12 sm:px-8 lg:px-12"
+      className="press-sheet w-full scroll-mt-16 bg-paper px-4 py-12 sm:px-8 lg:px-12"
     >
+      <PressChapter word="گفتگو" />
+      <span
+        aria-hidden
+        className="press-plate end-6 bottom-16 h-40 w-40 rotate-3 border-2 border-dashed border-teal-craft/25 bg-teal-craft/5"
+      />
       <div className="mx-auto flex max-w-7xl flex-col gap-10">
-        <div className="flex flex-col justify-between gap-4 border-b-[2px] border-indigo-ink pb-6 sm:flex-row sm:items-end">
+        <div className="press-reg-host flex flex-col justify-between gap-4 border-b-[2px] border-indigo-ink pb-6 sm:flex-row sm:items-end">
           <h2 className="text-[1.625rem] font-black text-indigo-ink sm:text-[2.125rem]">
-            شروع گفتگو و هماهنگی جلسه مشاوره رایگان
+            <PrintedHeading text="شروع گفتگو و هماهنگی جلسه مشاوره رایگان" />
           </h2>
-          <div className="riso-stamp self-start text-xs font-bold sm:self-auto">
+          <div className="press-stamp riso-stamp self-start text-xs font-bold sm:self-auto">
             پاسخگویی سریع در کمتر از ۲ ساعت
           </div>
+          <span aria-hidden className="press-reg">
+            <span className="press-reg__band" />
+          </span>
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="flex flex-col gap-5 lg:col-span-5">
+          <div className="press-stagger flex flex-col gap-5 lg:col-span-5">
             <p className="text-base leading-relaxed font-medium text-indigo-light">
               ایده شما در چه مرحله‌ای است؟ فرقی نمی‌کند یک ایده خام روی کاغذ باشد
               یا محصولی آماده راه‌اندازی؛ مستقیماً پیام دهید تا کم‌هزینه‌ترین و
@@ -470,9 +488,9 @@ export function ContactSection() {
             </div>
           </div>
 
-          <Card className="craft-card gap-0 rounded-sm bg-paper-light p-6 sm:p-8 lg:col-span-7">
+          <Card className="press-in press-in--sheet craft-card gap-0 rounded-sm bg-paper-light p-6 sm:p-8 lg:col-span-7">
             <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="press-stagger press-stagger--soft grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="form-name" className="text-[0.8125rem] font-bold text-indigo-ink">
                     نام و نام خانوادگی شما *

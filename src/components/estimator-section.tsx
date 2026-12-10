@@ -6,6 +6,8 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { setEstimate } from "@/components/estimate-store";
+import { PressChapter } from "@/components/press-chapter";
+import { PrintedHeading } from "@/components/printed-heading";
 import {
   activeProjectTypes,
   buildEstimate,
@@ -100,17 +102,25 @@ export function EstimatorSection({ config }: { config: EstimatorConfig }) {
   return (
     <section
       id='estimator-section'
-      className='w-full scroll-mt-16 border-b-[2.5px] border-indigo-ink bg-paper-dim px-4 py-12 sm:px-8 lg:px-12'
+      className='press-sheet w-full scroll-mt-16 border-b-[2.5px] border-indigo-ink bg-paper-dim px-4 py-12 sm:px-8 lg:px-12'
     >
+      <PressChapter word='برآورد' />
+      <span
+        aria-hidden
+        className='press-plate start-6 bottom-10 h-24 w-56 rotate-1 border-2 border-dashed border-coral/30 bg-coral/5'
+      />
       <div className='mx-auto flex max-w-7xl flex-col gap-10'>
-        <div className='border-b-[2px] border-indigo-ink pb-6 text-right'>
+        <div className='press-reg-host border-b-[2px] border-indigo-ink pb-6 text-right'>
           <h2 className='text-[1.625rem] font-black text-indigo-ink sm:text-[2.125rem]'>
-            برآورد رایگان زمان و هزینه پروژه شما
+            <PrintedHeading text='برآورد رایگان زمان و هزینه پروژه شما' />
           </h2>
+          <span aria-hidden className='press-reg'>
+            <span className='press-reg__band' />
+          </span>
         </div>
 
         <div className='grid grid-cols-1 gap-8 lg:grid-cols-12'>
-          <Card className='craft-card flex flex-col gap-6 rounded-sm bg-paper-light p-6 sm:p-8 lg:col-span-7'>
+          <Card className='press-in craft-card flex flex-col gap-6 rounded-sm bg-paper-light p-6 sm:p-8 lg:col-span-7'>
             <div>
               <span className='mb-3 flex items-center gap-2 text-[1rem] font-black text-indigo-ink'>
                 <span className='flex h-6 w-6 items-center justify-center rounded-full bg-coral font-mono text-xs text-white'>
@@ -121,7 +131,7 @@ export function EstimatorSection({ config }: { config: EstimatorConfig }) {
               <RadioGroup
                 value={typeId}
                 onValueChange={(value) => selectProjectType(value)}
-                className='grid grid-cols-1 gap-3 sm:grid-cols-2'
+                className='press-stagger press-stagger--soft grid grid-cols-1 gap-3 sm:grid-cols-2'
               >
                 {types.map((type) => {
                   const checked = typeId === type.id;
@@ -170,7 +180,7 @@ export function EstimatorSection({ config }: { config: EstimatorConfig }) {
                 <RadioGroup
                   value={timingId}
                   onValueChange={(value) => setTimingId(value)}
-                  className='grid grid-cols-1 gap-3 sm:grid-cols-3'
+                  className='press-stagger press-stagger--soft grid grid-cols-1 gap-3 sm:grid-cols-3'
                 >
                   {timings.map((timing) => {
                     const checked = timingId === timing.id;
@@ -230,7 +240,7 @@ export function EstimatorSection({ config }: { config: EstimatorConfig }) {
                   برای این نوع پروژه امکان اضافه‌ای تعریف نشده است.
                 </p>
               ) : (
-                <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+                <div className='press-stagger press-stagger--soft grid grid-cols-1 gap-3 sm:grid-cols-2'>
                   {options.map((option) => {
                     const checked = optionIds.includes(option.id);
                     return (
@@ -271,7 +281,13 @@ export function EstimatorSection({ config }: { config: EstimatorConfig }) {
             </div>
           </Card>
 
-          <Card className='craft-card relative flex flex-col justify-between gap-6 rounded-sm bg-paper-light p-6 sm:p-8 lg:col-span-5'>
+          <Card className='press-in press-in--sheet press-late press-invoice-host craft-card relative flex flex-col justify-between gap-6 rounded-sm bg-paper-light p-6 sm:p-8 lg:col-span-5'>
+            {/* The invoice's press gauge: fills down the leading edge as the
+                card is pulled through, and holds full once it is printed. */}
+            <span aria-hidden className='press-gauge'>
+              <span className='press-gauge__fill' />
+            </span>
+
             <div className='flex flex-col gap-5'>
               <div className='border-b-[2px] border-indigo-ink pb-3'>
                 <h3 className='text-base font-black text-indigo-ink'>
@@ -279,7 +295,7 @@ export function EstimatorSection({ config }: { config: EstimatorConfig }) {
                 </h3>
               </div>
 
-              <div className='space-y-3 text-sm text-indigo-light'>
+              <div className='press-rows space-y-3 text-sm text-indigo-light'>
                 <div className='flex items-center justify-between border-b border-indigo-ink/15 py-1.5'>
                   <span>پروژه انتخابی:</span>
                   <span className='font-extrabold text-indigo-ink'>
@@ -319,14 +335,15 @@ export function EstimatorSection({ config }: { config: EstimatorConfig }) {
               </div>
 
               <div className='my-2 flex flex-col items-center gap-2'>
-                <span className='inline-flex items-center rounded-full border-[2px] border-indigo-ink bg-coral px-3 py-1 text-[0.6875rem] font-black text-white shadow-craft-sm'>
+                <span className='press-stamp inline-flex items-center rounded-full border-[2px] border-indigo-ink bg-coral px-3 py-1 text-[0.6875rem] font-black text-white shadow-craft-sm'>
                   ۲۰٪ تخفیف — فقط برای مدت محدود
                 </span>
                 <Card className='flex w-full flex-col gap-1 rounded-sm border-[2px] border-indigo-ink bg-mustard/20 p-4 text-center shadow-craft-inset'>
                   <span className='text-xs font-bold text-indigo-ink'>
                     محدوده سرمایه‌گذاری تقریبی
                   </span>
-                  <div className='flex items-baseline justify-center gap-1.5'>
+                  <div className='press-total flex items-baseline justify-center gap-1.5'>
+                    <span aria-hidden className='press-total__ink' />
                     <span className='font-display text-[2.125rem] font-black text-coral'>
                       {toPersianDigits(estimate.min)}
                     </span>

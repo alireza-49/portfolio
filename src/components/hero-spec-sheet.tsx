@@ -1,5 +1,4 @@
-"use client";
-
+import type { CSSProperties } from "react";
 import Logo from "@/assests/logo";
 import { Card } from "@/components/ui/card";
 import { cn } from "cn";
@@ -78,7 +77,7 @@ function SheetStamp() {
   return (
     <span
       aria-hidden
-      className='mt-0.5 flex size-12 shrink-0 -rotate-[8deg] flex-col items-center justify-center rounded-full border-[1.5px] border-dashed border-coral bg-coral/[0.07] shadow-craft-coral transition-transform duration-300 group-hover:rotate-0 sm:size-14'
+      className='hero-sheet-stamp mt-0.5 flex size-12 shrink-0 -rotate-[8deg] flex-col items-center justify-center rounded-full border-[1.5px] border-dashed border-coral bg-coral/[0.07] shadow-craft-coral transition-transform duration-300 group-hover:rotate-0 sm:size-14'
     >
       <span className='text-[0.4375rem] leading-none font-black text-coral sm:text-[0.46875rem]'>
         سئو
@@ -103,6 +102,7 @@ function SheetGauge({ score }: { score: number }) {
           strokeWidth={5}
         />
         <path
+          className='hero-gauge-arc'
           d='M21.72 78.28A40 40 0 1 1 78.28 78.28'
           fill='none'
           pathLength={100}
@@ -113,8 +113,16 @@ function SheetGauge({ score }: { score: number }) {
         />
       </svg>
       <div className='absolute inset-0 flex flex-col items-center justify-center pt-1 sm:pt-1.5'>
-        <span className='text-[1.25rem] leading-none font-black text-indigo-ink tabular-nums sm:text-[1.6875rem]'>
-          {fa(score)}
+        {/* The digits are printed by `.hero-gauge-score::after` out of
+            `--hero-score`, so the figure counts with the arc instead of
+            waiting for hydration and then snapping back to zero. */}
+        <span
+          style={{ "--hero-score": `${score}` } as CSSProperties}
+          className='hero-gauge-score text-[1.25rem] leading-none font-black text-indigo-ink tabular-nums sm:text-[1.6875rem]'
+        >
+          {/* The visible digits are the `::after` counter; this node is what a
+              screen reader gets, so the figure is never an empty span. */}
+          <span className='sr-only'>{fa(score)}</span>
         </span>
         <span className='mt-1 text-[0.4375rem] leading-none font-bold text-indigo-light sm:text-[0.5rem]'>
           از ۱۰۰
@@ -125,9 +133,18 @@ function SheetGauge({ score }: { score: number }) {
 }
 
 /** One Core Web Vital: a pass tick, the mono key, its Persian name, the number. */
-function Vital({ code, label, value, unit }: (typeof VITALS)[number]) {
+function Vital({
+  code,
+  label,
+  value,
+  unit,
+  index,
+}: (typeof VITALS)[number] & { index: number }) {
   return (
-    <div className='min-w-0'>
+    <div
+      className='hero-vital min-w-0'
+      style={{ "--hero-at": `${520 + index * 60}ms` } as CSSProperties}
+    >
       <dt className='flex items-center gap-1 text-[0.59375rem] leading-none font-bold text-indigo-light'>
         <span
           aria-hidden
@@ -185,8 +202,13 @@ function Barcode() {
       {BARCODE.map((width, index) => (
         <span
           key={`${index}-${width}`}
-          className='block h-full bg-indigo-ink'
-          style={{ width }}
+          className='hero-barcode-bar block h-full bg-indigo-ink'
+          style={
+            {
+              width,
+              "--hero-at": `${800 + index * 12}ms`,
+            } as CSSProperties
+          }
         />
       ))}
     </span>
@@ -197,7 +219,7 @@ function Barcode() {
 
 export function HeroSpecSheet() {
   return (
-    <Card className='group relative flex w-full max-w-sm flex-col gap-0 rounded-sm border-[2.5px] border-indigo-ink bg-paper-light py-0 shadow-[6px_6px_0_0_var(--color-mustard)] sm:max-w-md lg:max-w-[29rem]'>
+    <Card className='hero-sheet-card group relative flex w-full max-w-sm flex-col gap-0 rounded-sm border-[2.5px] border-indigo-ink bg-paper-light py-0 shadow-[6px_6px_0_0_var(--color-mustard)] sm:max-w-md lg:max-w-[29rem]'>
       {/* crop marks — the sheet reads as printed on a bigger bed */}
       <span
         aria-hidden
@@ -311,8 +333,8 @@ export function HeroSpecSheet() {
               </span>
             </div>
             <dl className='grid w-full min-w-0 grid-cols-2 gap-x-4 gap-y-3 border-t border-indigo-ink/15 pt-3.5 sm:w-auto sm:flex-1 sm:border-t-0 sm:border-s sm:pt-0 sm:ps-4'>
-              {VITALS.map((vital) => (
-                <Vital key={vital.code} {...vital} />
+              {VITALS.map((vital, index) => (
+                <Vital key={vital.code} index={index} {...vital} />
               ))}
             </dl>
           </div>
@@ -346,7 +368,7 @@ export function HeroSpecSheet() {
           </div>
         </div>
         <div role='list' className='mt-1 flex flex-col gap-[0.3125rem]'>
-          {PLAN.map((phase) => (
+          {PLAN.map((phase, index) => (
             <div
               key={phase.label}
               role='listitem'
@@ -361,11 +383,17 @@ export function HeroSpecSheet() {
               <span className='relative block h-[0.5rem] rounded-[0.125rem] bg-indigo-ink/[0.06]'>
                 <span
                   aria-hidden
-                  className={cn("absolute inset-y-0 rounded-[0.125rem]", phase.tone)}
-                  style={{
-                    insetInlineStart: `${phase.start * 20}%`,
-                    width: `calc(${phase.span * 20}% - 2px)`,
-                  }}
+                  className={cn(
+                    "hero-plan-bar absolute inset-y-0 rounded-[0.125rem]",
+                    phase.tone,
+                  )}
+                  style={
+                    {
+                      insetInlineStart: `${phase.start * 20}%`,
+                      width: `calc(${phase.span * 20}% - 2px)`,
+                      "--hero-at": `${620 + index * 80}ms`,
+                    } as CSSProperties
+                  }
                 />
               </span>
             </div>

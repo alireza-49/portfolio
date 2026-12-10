@@ -138,7 +138,10 @@ export function CustomCursor({
     const ring = ringRef.current;
     if (!container || !dot || !ring) return;
 
-    const finePointer = window.matchMedia("(pointer: fine)");
+    /* A hybrid laptop reports `hover: hover` while a phone never does, so this
+       one query keeps the overlay off every touch screen and still shows it on
+       a trackpad machine. */
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let enabled = finePointer.matches;
@@ -464,6 +467,28 @@ export function CustomCursor({
       clearDirty();
     };
 
+    /**
+     * Hiding the OS cursor is a fine-pointer privilege, so the sheet is added
+     * and removed with the capability instead of being injected once for every
+     * device. A phone keeps its native cursors and affordances; a hybrid
+     * machine gets the overlay back the moment a mouse appears.
+     */
+    let styleEl: HTMLStyleElement | null = null;
+    const applyCursorSheet = (on: boolean) => {
+      if (on && hideNativeCursor) {
+        if (!styleEl) {
+          styleEl = document.createElement("style");
+          styleEl.dataset.customCursor = "";
+          styleEl.textContent = NATIVE_CURSOR_CSS;
+          document.head.appendChild(styleEl);
+        }
+        return;
+      }
+      styleEl?.remove();
+      styleEl = null;
+    };
+    applyCursorSheet(enabled);
+
     // ---- events ----------------------------------------------------------
     const onPointerMove = (event: PointerEvent) => {
       if (!enabled) return;
@@ -538,7 +563,12 @@ export function CustomCursor({
     const onPointerCapabilityChange = () => {
       enabled = finePointer.matches;
       container.style.display = enabled ? "" : "none";
-      if (!enabled) sleep();
+      applyCursorSheet(enabled);
+      if (!enabled) {
+        dot.style.opacity = "0";
+        ring.style.opacity = "0";
+        sleep();
+      }
     };
 
     const onMotionChange = () => {
@@ -560,14 +590,6 @@ export function CustomCursor({
     finePointer.addEventListener("change", onPointerCapabilityChange);
     reducedMotion.addEventListener("change", onMotionChange);
 
-    let styleEl: HTMLStyleElement | null = null;
-    if (hideNativeCursor) {
-      styleEl = document.createElement("style");
-      styleEl.dataset.customCursor = "";
-      styleEl.textContent = NATIVE_CURSOR_CSS;
-      document.head.appendChild(styleEl);
-    }
-
     return () => {
       sleep();
       window.removeEventListener("pointermove", onPointerMove);
@@ -577,6 +599,7 @@ export function CustomCursor({
       finePointer.removeEventListener("change", onPointerCapabilityChange);
       reducedMotion.removeEventListener("change", onMotionChange);
       styleEl?.remove();
+      styleEl = null;
       canvas?.remove();
     };
   }, [hideNativeCursor, sprinkles]);
@@ -586,6 +609,7 @@ export function CustomCursor({
       ref={containerRef}
       aria-hidden
       className="pointer-events-none fixed inset-0 z-[2147483647] overflow-hidden"
+      style={{ display: "none" }}
     >
       <div
         ref={ringRef}
@@ -596,6 +620,7 @@ export function CustomCursor({
           borderRadius: "50%",
           borderColor: RING_INK,
           backgroundColor: "transparent",
+          opacity: 0,
           transition:
             "width 400ms var(--ease-craft, ease-out), height 400ms var(--ease-craft, ease-out), border-radius 400ms var(--ease-craft, ease-out), background-color 320ms ease, border-color 320ms ease, box-shadow 320ms ease",
         }}

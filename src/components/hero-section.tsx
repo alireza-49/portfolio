@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import Link from "next/link";
 import {
   Calculator,
@@ -11,6 +17,7 @@ import {
 } from "lucide-react";
 import { cn } from "cn";
 import { Card } from "@/components/ui/card";
+import { HeroAtmosphere, useHeroMotion } from "@/components/hero-atmosphere";
 import { HeroSpecSheet } from "@/components/hero-spec-sheet";
 
 type HeroPromise = {
@@ -51,6 +58,9 @@ const HERO_PROMISES: HeroPromise[] = [
 
 const INK_COLORS = ["#E76F51", "#E9C46A", "#F237A1", "#264653", "#2A9D8F"];
 
+/** The auto-splash plays once per browser session, not on every reload. */
+const HERO_SPLASH_KEY = "cc-hero-splash-v1";
+
 type Particle = {
   id: number;
   size: number;
@@ -84,15 +94,47 @@ function createParticles(count: number): Particle[] {
   });
 }
 
+/** The beat this element joins the press run (`--hero-at` in hero.css). */
+function heroAt(ms: number): CSSProperties {
+  return { "--hero-at": `${ms}ms` } as CSSProperties;
+}
+
+/**
+ * One headline word: a masked print rise, with `data-ghost` printed behind it
+ * as a second ink pass. Words are split only at spaces — Persian stays joined —
+ * and the coral phrase is deliberately not one of these (its ink has to leave
+ * the box when it splashes).
+ */
+function HeroWord({ text, at }: { text: string; at: number }) {
+  return (
+    <span className='hero-word' style={heroAt(at)}>
+      <span aria-hidden className='hero-word__ghost'>
+        {text}
+      </span>
+      <span className='hero-mask'>
+        <span className='hero-word__ink'>{text}</span>
+      </span>
+    </span>
+  );
+}
+
 export function HeroSection() {
   const [splashed, setSplashed] = useState(false);
   const [particles, setParticles] = useState<Particle[]>([]);
+  const stageRef = useRef<HTMLElement | null>(null);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hovering = useRef(false);
+
+  useHeroMotion(stageRef);
 
   const splatter = useCallback(() => {
     if (resetTimer.current) clearTimeout(resetTimer.current);
     setSplashed(true);
-    setParticles(createParticles(20));
+    /* A phone gets fewer, unblended flakes: half the layers, none of the
+       compositing cost, the same gesture. */
+    const coarse = window.matchMedia("(hover: none)").matches;
+    setParticles(createParticles(coarse ? 10 : 20));
   }, []);
 
   const reset = useCallback(() => {
@@ -102,131 +144,223 @@ export function HeroSection() {
     }, 700);
   }, []);
 
+  const enter = useCallback(() => {
+    hovering.current = true;
+    splatter();
+  }, [splatter]);
+
+  const leave = useCallback(() => {
+    hovering.current = false;
+    reset();
+  }, [reset]);
+
   // Touch screens never fire mouseleave, so a tap has to clean up after itself.
   const tap = useCallback(() => {
     splatter();
     if (window.matchMedia("(hover: none)").matches) reset();
   }, [splatter, reset]);
 
+  /**
+   * On a phone the spec sheet lives below the fold, so its print run (gauge,
+   * vitals, plan bars, barcode, stamp) would play to an empty screen. It holds
+   * its pre-press frame until the sheet is actually in view, then prints —
+   * `hero.css` pauses those animations below `lg` and this flips the flag that
+   * lets them run. A desktop never pauses them: the sheet is already on screen.
+   */
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    if (!window.matchMedia("(max-width: 47.99rem)").matches) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries[entries.length - 1]?.isIntersecting) return;
+        sheet.dataset.print = "in";
+        io.disconnect();
+      },
+      { threshold: 0.2 },
+    );
+    io.observe(sheet);
+    return () => io.disconnect();
+  }, []);
+
+  /**
+   * The signature moment should happen without being discovered: one ink
+   * splash plays by itself after the sheet has seated, then retreats unless the
+   * pointer has taken over the phrase. It is timed from the run, not from page
+   * load, and it stays put if the visitor has already scrolled past the hero.
+   */
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let seen = false;
+    try {
+      seen = window.sessionStorage.getItem(HERO_SPLASH_KEY) === "1";
+    } catch {
+      // Private mode / blocked storage: just play it once per page view.
+    }
+    if (seen) return;
+
+    let settle: ReturnType<typeof setTimeout> | null = null;
+
+    const show = setTimeout(() => {
+      const stage = stageRef.current;
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const shown =
+        Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+      const windowHeight = Math.min(rect.height, window.innerHeight);
+      if (windowHeight <= 0 || shown / windowHeight < 0.6) return;
+
+      splatter();
+      try {
+        window.sessionStorage.setItem(HERO_SPLASH_KEY, "1");
+      } catch {
+        // Nothing to remember — the splash still played.
+      }
+      settle = setTimeout(() => {
+        if (!hovering.current) reset();
+      }, 2600);
+    }, 1200);
+
+    return () => {
+      clearTimeout(show);
+      if (settle) clearTimeout(settle);
+    };
+  }, [splatter, reset]);
+
   return (
-    <section className='dot-grid relative w-full overflow-hidden border-b-[2.5px] border-indigo-ink bg-paper px-4 pt-8 pb-12 sm:px-8 sm:pt-12 sm:pb-20 lg:px-12'>
-      <div
-        aria-hidden
-        className='pointer-events-none absolute -top-10 left-10 h-72 w-72 rounded-full bg-mustard/25 blur-3xl'
-      />
-      <div
-        aria-hidden
-        className='pointer-events-none absolute right-10 bottom-4 h-80 w-80 rounded-full bg-coral/15 blur-3xl'
-      />
+    <section
+      ref={stageRef}
+      className='hero-stage relative w-full overflow-hidden border-b-[2.5px] border-indigo-ink bg-paper px-4 pt-8 pb-12 sm:px-8 sm:pt-12 sm:pb-20 lg:px-12'
+    >
+      <HeroAtmosphere />
 
       <div className='relative z-10 mx-auto flex max-w-7xl flex-col items-center gap-8 sm:gap-12 lg:flex-row'>
-        <div className='flex w-full flex-col gap-6 text-right lg:w-7/12'>
-          <h1 className='font-display text-[1.75rem] leading-[1.45] font-black text-indigo-ink sm:text-[2.125rem] sm:leading-[1.35] md:text-[2.5rem] md:leading-[1.3] lg:text-[clamp(2.375rem,3.4vw,2.875rem)]'>
-            طراحی وب{" "}
-            <span
-              className={`ink-splash-wrapper group mx-1.5 inline-block max-sm:mx-0 max-sm:block max-sm:w-fit max-sm:whitespace-nowrap max-sm:text-[clamp(1rem,6.3vw,1.75rem)] px-0 py-0 align-baseline text-coral sm:px-3 sm:py-1 ${
-                splashed ? "splashed" : ""
-              }`}
-              title='برای پاشش جوهر ریزوگراف کلیک یا هاور کنید!'
-              onMouseEnter={splatter}
-              onMouseLeave={reset}
-              onClick={tap}
-            >
-              <span className='ink-blot-backdrop flex items-center justify-center'>
-                <svg
-                  className='h-full w-full overflow-visible text-coral drop-shadow-[-2px_3px_0px_rgba(38,70,83,0.35)]'
-                  preserveAspectRatio='none'
-                  viewBox='0 0 160 60'
-                  aria-hidden
-                >
-                  <path
-                    d='M12,28 C8,12 28,6 52,10 C75,5 95,2 120,6 C144,9 155,20 152,35 C149,49 135,54 110,52 C82,56 65,58 38,54 C16,51 6,42 12,28 Z'
-                    fill='#E76F51'
-                    opacity='0.94'
-                  />
-                  <path
-                    d='M8,32 C4,16 26,10 50,14 C73,9 91,6 116,10 C140,13 151,24 148,39 C145,53 131,58 106,56 C78,60 61,62 34,58 C12,55 2,46 8,32 Z'
-                    fill='#E9C46A'
-                    opacity='0.45'
-                    transform='translate(3, 2)'
-                  />
-                  <circle
-                    cx='146'
-                    cy='18'
-                    r='5'
-                    fill='#F237A1'
-                    opacity='0.75'
-                  />
-                  <circle cx='15' cy='46' r='4' fill='#F237A1' opacity='0.7' />
-                </svg>
-              </span>
-
-              <span className='pointer-events-none absolute inset-0 overflow-visible'>
-                {particles.map((particle) => (
-                  <span
-                    key={particle.id}
-                    className='ink-particle'
-                    style={
-                      {
-                        width: particle.size,
-                        height: particle.size,
-                        backgroundColor: particle.color,
-                        left: "50%",
-                        top: "50%",
-                        borderRadius: particle.radius,
-                        "--ink-dx": `${particle.dx}px`,
-                        "--ink-dy": `${particle.dy}px`,
-                        "--ink-rot": `${particle.rot}deg`,
-                        animation: `inkParticleBurst ${particle.duration}ms cubic-bezier(0.18, 0.89, 0.32, 1.28) ${particle.delay}ms forwards`,
-                      } as CSSProperties
-                    }
-                  />
-                ))}
-              </span>
-
-              <svg
-                className='ink-droplet-svg -inset-6 block h-[calc(100%+3rem)] w-[calc(100%+3rem)] transition-all duration-300'
-                viewBox='0 0 200 90'
-                aria-hidden
-                style={
-                  splashed
-                    ? { opacity: 1, transform: "scale(1.1) rotate(3deg)" }
-                    : { opacity: 0, transform: "scale(0.8)" }
-                }
-              >
-                <circle cx='12' cy='16' r='4' fill='#E76F51' opacity='0.85' />
-                <circle cx='24' cy='6' r='3' fill='#E9C46A' opacity='0.9' />
-                <circle cx='188' cy='18' r='4.5' fill='#E76F51' opacity='0.8' />
-                <circle
-                  cx='178'
-                  cy='72'
-                  r='3.5'
-                  fill='#F237A1'
-                  opacity='0.85'
-                />
-                <circle cx='8' cy='76' r='3' fill='#2A9D8F' opacity='0.75' />
-                <path
-                  d='M 194,44 Q 200,42 196,48 Q 192,46 194,44 Z'
-                  fill='#E76F51'
-                  opacity='0.9'
-                />
-                <path
-                  d='M 6,34 Q 0,38 4,42 Q 8,38 6,34 Z'
-                  fill='#E76F51'
-                  opacity='0.85'
-                />
-              </svg>
-
-              <span className='ink-text-target z-10 inline-block px-1 font-black tracking-normal'>
-                سریع، سئو عالی و  قیمت منصفانه
-              </span>
-
-              <span className='absolute inset-x-0 bottom-0 h-[0.1875rem] rounded-full bg-coral transition-opacity duration-200 group-[.splashed]:opacity-0' />
+        <div className='hero-copy flex w-full flex-col gap-5 text-right sm:gap-6 lg:w-7/12'>
+          <h1 className='hero-headline font-display text-[1.75rem] leading-[1.45] font-black text-indigo-ink sm:text-[2.125rem] sm:leading-[1.35] md:text-[2.5rem] md:leading-[1.3] lg:text-[clamp(2.375rem,3.4vw,2.875rem)]'>
+            {/* The registration strip: three inks that seat into one line as the
+                sheet is pulled. Decorative, so it never reaches a screen reader. */}
+            <span aria-hidden className='hero-marks'>
+              <span className='hero-mark hero-mark--a' />
+              <span className='hero-mark hero-mark--b' />
+              <span className='hero-mark hero-mark--c' />
             </span>
-            <span className='block'>برای کسب‌وکارهای کوچک </span>
+            <span className='hero-line'>
+              <HeroWord text='طراحی' at={200} />{" "}
+              <HeroWord text='وب' at={270} />{" "}
+              <span
+                className={`hero-ink-stamp ink-splash-wrapper group mx-1.5 inline-block max-sm:mx-0 max-sm:block max-sm:w-fit max-sm:whitespace-nowrap max-sm:text-[clamp(1rem,6.3vw,1.75rem)] px-0 py-0 align-baseline text-coral sm:px-3 sm:py-1 ${
+                  splashed ? "splashed" : ""
+                }`}
+                title='برای پاشش جوهر ریزوگراف کلیک یا هاور کنید!'
+                onMouseEnter={enter}
+                onMouseLeave={leave}
+                onClick={tap}
+              >
+                <span className='ink-blot-backdrop flex items-center justify-center'>
+                  <svg
+                    className='h-full w-full overflow-visible text-coral drop-shadow-[-2px_3px_0px_rgba(38,70,83,0.35)]'
+                    preserveAspectRatio='none'
+                    viewBox='0 0 160 60'
+                    aria-hidden
+                  >
+                    <path
+                      d='M12,28 C8,12 28,6 52,10 C75,5 95,2 120,6 C144,9 155,20 152,35 C149,49 135,54 110,52 C82,56 65,58 38,54 C16,51 6,42 12,28 Z'
+                      fill='#E76F51'
+                      opacity='0.94'
+                    />
+                    <path
+                      d='M8,32 C4,16 26,10 50,14 C73,9 91,6 116,10 C140,13 151,24 148,39 C145,53 131,58 106,56 C78,60 61,62 34,58 C12,55 2,46 8,32 Z'
+                      fill='#E9C46A'
+                      opacity='0.45'
+                      transform='translate(3, 2)'
+                    />
+                    <circle
+                      cx='146'
+                      cy='18'
+                      r='5'
+                      fill='#F237A1'
+                      opacity='0.75'
+                    />
+                    <circle cx='15' cy='46' r='4' fill='#F237A1' opacity='0.7' />
+                  </svg>
+                </span>
+
+                <span className='pointer-events-none absolute inset-0 overflow-visible'>
+                  {particles.map((particle) => (
+                    <span
+                      key={particle.id}
+                      className='ink-particle'
+                      style={
+                        {
+                          width: particle.size,
+                          height: particle.size,
+                          backgroundColor: particle.color,
+                          left: "50%",
+                          top: "50%",
+                          borderRadius: particle.radius,
+                          "--ink-dx": `${particle.dx}px`,
+                          "--ink-dy": `${particle.dy}px`,
+                          "--ink-rot": `${particle.rot}deg`,
+                          animation: `inkParticleBurst ${particle.duration}ms cubic-bezier(0.18, 0.89, 0.32, 1.28) ${particle.delay}ms forwards`,
+                        } as CSSProperties
+                      }
+                    />
+                  ))}
+                </span>
+
+                <svg
+                  className='ink-droplet-svg -inset-6 block h-[calc(100%+3rem)] w-[calc(100%+3rem)] transition-all duration-300'
+                  viewBox='0 0 200 90'
+                  aria-hidden
+                  style={
+                    splashed
+                      ? { opacity: 1, transform: "scale(1.1) rotate(3deg)" }
+                      : { opacity: 0, transform: "scale(0.8)" }
+                  }
+                >
+                  <circle cx='12' cy='16' r='4' fill='#E76F51' opacity='0.85' />
+                  <circle cx='24' cy='6' r='3' fill='#E9C46A' opacity='0.9' />
+                  <circle cx='188' cy='18' r='4.5' fill='#E76F51' opacity='0.8' />
+                  <circle
+                    cx='178'
+                    cy='72'
+                    r='3.5'
+                    fill='#F237A1'
+                    opacity='0.85'
+                  />
+                  <circle cx='8' cy='76' r='3' fill='#2A9D8F' opacity='0.75' />
+                  <path
+                    d='M 194,44 Q 200,42 196,48 Q 192,46 194,44 Z'
+                    fill='#E76F51'
+                    opacity='0.9'
+                  />
+                  <path
+                    d='M 6,34 Q 0,38 4,42 Q 8,38 6,34 Z'
+                    fill='#E76F51'
+                    opacity='0.85'
+                  />
+                </svg>
+
+                <span className='ink-text-target z-10 inline-block px-1 font-black tracking-normal'>
+                  سریع، سئو عالی و  قیمت منصفانه
+                </span>
+
+                <span className='absolute inset-x-0 bottom-0 h-[0.1875rem] rounded-full bg-coral transition-opacity duration-200 group-[.splashed]:opacity-0' />
+              </span>
+            </span>
+            <span className='hero-line hero-line--second'>
+              <HeroWord text='برای' at={330} />{" "}
+              <HeroWord text='کسب‌وکارهای' at={400} />{" "}
+              <HeroWord text='کوچک' at={470} />
+            </span>
           </h1>
 
-          <p className='max-w-2xl text-[1.0625rem] leading-[1.85] font-medium text-indigo-light sm:text-[1.125rem]'>
+          <p
+            className='hero-rise max-w-2xl text-[1.0625rem] leading-[1.85] font-medium text-indigo-light sm:text-[1.125rem]'
+            style={heroAt(430)}
+          >
             مستقیم با خودم کار می‌کنید؛{" "}
             <strong className='font-bold text-indigo-ink'>
               بدون واسطه و بدون هزینهٔ پنهان
@@ -238,17 +372,21 @@ export function HeroSection() {
             ایده را با هم می‌سنجیم.
           </p>
 
-          <p className='-mt-3 flex items-center gap-2 text-[0.8125rem] font-medium text-indigo-black/60 sm:text-sm'>
+          <p
+            className='hero-rise -mt-3 flex items-center gap-2 text-[0.8125rem] font-medium text-indigo-black/60 sm:text-sm'
+            style={heroAt(520)}
+          >
             <span className='size-1.5 shrink-0 rounded-full bg-teal-craft' />
             بیش از ۴ سال توسعهٔ فرانت‌اند در تیم‌های محصول
           </p>
 
-          <div className='grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2'>
-            {HERO_PROMISES.map((promise) => (
+          <div className='grid grid-cols-2 gap-2.5 pt-1 sm:gap-3'>
+            {HERO_PROMISES.map((promise, index) => (
               <Card
                 key={promise.title}
+                style={heroAt(570 + index * 80)}
                 className={cn(
-                  "relative flex flex-row items-center gap-3 rounded-sm border-[2px] border-indigo-ink bg-paper-light p-3 shadow-craft-inset",
+                  "hero-promise relative flex flex-row items-center gap-3 rounded-sm border-[2px] border-indigo-ink bg-paper-light p-3 shadow-craft-inset",
                   promise.href &&
                     "transition-colors hover:border-teal-craft hover:bg-teal-craft/5",
                 )}
@@ -281,27 +419,37 @@ export function HeroSection() {
           <div className='flex flex-wrap items-center gap-4 pt-3'>
             <Link
               href='#contact-section'
-              className='craft-btn inline-flex h-auto w-full items-center justify-center gap-2 rounded-sm border-[2.5px] border-indigo-ink bg-coral px-6 py-3.5 text-base font-bold text-white shadow-craft-sm transition-colors hover:bg-coral-dark sm:w-auto'
+              style={heroAt(700)}
+              className='hero-stamp craft-btn inline-flex h-auto w-full items-center justify-center gap-2 rounded-sm border-[2.5px] border-indigo-ink bg-coral px-6 py-3.5 text-base font-bold text-white shadow-craft-sm transition-colors hover:bg-coral-dark sm:w-auto'
             >
               <span>رزرو مشاورهٔ رایگان</span>
               <Coffee className='size-5' />
             </Link>
             <Link
               href='#estimator-section'
-              className='craft-btn inline-flex h-auto w-full items-center justify-center gap-2 rounded-sm border-[2.5px] border-indigo-ink bg-mustard px-6 py-3.5 text-base font-bold text-indigo-ink shadow-craft-sm transition-colors hover:bg-mustard-deep sm:w-auto'
+              style={heroAt(780)}
+              className='hero-stamp craft-btn inline-flex h-auto w-full items-center justify-center gap-2 rounded-sm border-[2.5px] border-indigo-ink bg-mustard px-6 py-3.5 text-base font-bold text-indigo-ink shadow-craft-sm transition-colors hover:bg-mustard-deep sm:w-auto'
             >
               <span>محاسبهٔ قیمت و زمان</span>
               <Calculator className='size-5' />
             </Link>
           </div>
 
-          <p className='-mt-1 text-[0.8125rem] font-medium text-indigo-light'>
+          <p
+            className='hero-rise -mt-1 text-[0.8125rem] font-medium text-indigo-light'
+            style={heroAt(860)}
+          >
             همان روز جواب می‌دهم، بدون پیش‌پرداخت.
           </p>
         </div>
 
-        <div className='flex w-full items-center justify-center lg:w-5/12'>
-          <HeroSpecSheet />
+        <div
+          ref={sheetRef}
+          className='hero-sheet-drift flex w-full items-center justify-center lg:w-5/12'
+        >
+          <div className='hero-sheet'>
+            <HeroSpecSheet />
+          </div>
         </div>
       </div>
     </section>

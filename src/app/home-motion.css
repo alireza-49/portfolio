@@ -1,0 +1,1047 @@
+/* ==========================================================================
+   «چاپ زنده» — the rest of the sheet.
+
+   The hero prints itself on arrival; everything below it prints itself as the
+   sheet is pulled through the press. Same rules as hero.css:
+
+     • the resting state is the finished page; nothing here hides content
+       unless the browser can actually run the scroll animation
+     • only opacity / translate / scale / rotate move, so the compositor owns
+       the whole layer
+     • the animation is a scroll timeline, not a timer: no observers, no
+       listeners, no JavaScript at all while the page moves — which is what
+       keeps it quiet on a phone
+     • all of it sits behind prefers-reduced-motion: no-preference and
+       @supports (animation-timeline), so an older engine, a reduced-motion
+       visitor and a no-JS paint all see the printed page
+
+   Three tiers, and they never mix:
+
+     beat     the element's own `view()` timeline, latched once printed by
+              `PressReveal` — headings, copy, cards, stamps
+     scene    a section's named `--press-sheet` timeline, never latched —
+              the ghost chapter word, the ink plate and the frame rule keep
+              drifting for as long as the section is on screen
+     moment   a card's named timeline (`--press-shot`, `--press-invoice`) —
+              the screenshot's misregistration, pan and scan, the invoice
+              printing itself
+
+   Why beats stay on `view()`: view progress is proportional to the element's
+   own height, so a named section timeline would make a heading's scrub depend
+   on how tall that section happens to be at this breakpoint. Beats therefore
+   keep their element timeline and buy their weight with amplitude; the long,
+   slow motion lives in the scene tier, which is proportional to the section
+   by design.
+
+   Mobile first: short travel, a quick settle, no double images, and the shot
+   zoom smaller than on desktop (see the last blocks).
+
+   Two engines, one language. Where `animation-timeline` exists the whole thing
+   is scrubbed by the scroll with no JavaScript at all. Where it does not — iOS
+   18 and older, Firefox before 159, Samsung Internet before 23, which is most
+   phones that reported “no animations” — the same keyframes are armed once per
+   block by `PressReveal` and settle as they enter. Same easing, same values,
+   same resting state; only the trigger differs. See the fallback tier below.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ header */
+
+/* The ink rule under the bar fills as the sheet is read. Hidden at rest so a
+   reduced-motion or non-supporting engine simply has no bar. */
+.site-header__ink {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -2.5px;
+  height: 2.5px;
+  background: var(--color-coral);
+  transform-origin: 100% 50%;
+  scale: 0 1;
+}
+
+/* --------------------------------------------------------------- scenes */
+
+/* A measured section is a sheet on the press. `overflow: clip` keeps the
+   decorative layers inside the sheet, and unlike `hidden` it does not turn
+   the section into a scrollport — `view()` still measures against the page.
+   `isolation` gives the negative-z decor a stacking context of its own, so
+   the ghost word and the ink plate paint above the section's paper but
+   beneath its cards and copy: print showing through, never a wash on text. */
+.press-sheet {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+
+/* The section's frame rule, drawn as the sheet enters. */
+.press-rule {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 2px;
+  background: var(--color-coral);
+  transform-origin: 100% 50%;
+  scale: 0 1;
+  pointer-events: none;
+}
+
+/* The section's name, printed through the paper on the empty side. */
+.press-chapter {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  color: var(--color-indigo-ink);
+  opacity: 0.05;
+}
+
+.press-chapter__word {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 14vw, 10.5rem);
+  font-weight: 900;
+  line-height: 1.35; /* one line: the box must hold the ink, the sheet clips it */
+  letter-spacing: 0; /* Persian is connected: never tracked */
+  white-space: nowrap;
+}
+
+/* The chapter stamp: a printed tab hanging under the header. It changes with
+   the section and drops in on the stamp easing — one transform per crossing,
+   nothing per frame. */
+.site-chapter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.15rem;
+  block-size: 1.05rem;
+  padding-inline: 0.3rem;
+  border: 1.5px solid var(--color-indigo-ink);
+  border-radius: 2px;
+  background: var(--color-mustard);
+  color: var(--color-indigo-ink);
+  font-size: 0.5rem;
+  font-weight: 900;
+  line-height: 1;
+  rotate: -1.5deg;
+  box-shadow: 2px 2px 0 0 var(--color-indigo-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-chapter {
+    animation: chapter-stamp 0.42s var(--ease-stamp) both;
+  }
+}
+
+@keyframes chapter-stamp {
+  from {
+    opacity: 0.35;
+    scale: 1.18;
+    rotate: -5deg;
+  }
+}
+
+/* A second impression of the paper: a plate that slips under the sheet. */
+.press-plate {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* --------------------------------------------- screenshots and the invoice */
+
+.press-ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0; /* rest = a settled print, the ghost is gone */
+  background: var(--color-coral);
+  mix-blend-mode: multiply;
+}
+
+.press-ghost img {
+  object-fit: cover;
+  mix-blend-mode: multiply;
+}
+
+/* Keep the duotone blend inside its own window instead of reaching the card. */
+.press-shot {
+  isolation: isolate;
+}
+
+/* The print head sweeping a screenshot once as it enters. */
+.press-scan {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.press-scan__band {
+  display: block;
+  block-size: 100%;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-mustard) 42%,
+    var(--color-coral) 58%,
+    transparent
+  );
+}
+
+/* A vertical fill riding an object's named timeline: the press gauge. */
+.press-gauge {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.press-gauge__fill {
+  display: block;
+  block-size: 100%;
+  background: var(--color-coral);
+  transform-origin: 50% 100%;
+  scale: 1 0;
+}
+
+/* The price row, struck with a highlighter as the invoice prints. */
+.press-total {
+  position: relative;
+  isolation: isolate;
+}
+
+.press-total__ink {
+  position: absolute;
+  inset-inline: -0.5rem;
+  inset-block-end: 0.05rem;
+  block-size: 0.75rem;
+  z-index: -1;
+  background: var(--color-mustard);
+  opacity: 0.6;
+  transform-origin: 100% 50%;
+  scale: 0 1;
+}
+
+/* The small printed index on a project shot. */
+.press-index {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- depth */
+
+/* These are paper, not copy, so they are never latched: they keep moving
+   under the content after it has printed. That is what makes the page feel like
+   a sheet on a press rather than a set of finished boards. The resting state is
+   still the still page — the geometry below is only there so the wrappers hold
+   their place when nothing animates. */
+
+/* The band rides the container's bottom border, the section's heading rule. Its
+   ends are transparent, so the part that travels past the rule paints nothing. */
+.press-reg-host {
+  position: relative;
+}
+
+/* The window is exactly the rule, so the travelling band cannot lengthen the
+   page: a translated box still counts towards scrollable overflow. */
+.press-reg {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -2px;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.press-reg__band {
+  display: block;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-coral) 42%,
+    var(--color-coral) 58%,
+    transparent
+  );
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------------- beats */
+
+/* A block prints in: ink rises, paper settles. `translate`, `scale` and
+   `rotate` are the individual transform properties, so the `.craft-card`
+   hover (which owns `transform`) keeps working on the same element. The
+   pre-entry state is dimmed paper, not empty paper: the block is always
+   legible, even in a still frame or before the browser has drawn a frame. */
+@keyframes press-rise {
+  from {
+    opacity: 0.06;
+    translate: 0 var(--press-lift, 2.75rem);
+    scale: var(--press-scale, 0.9);
+    rotate: var(--press-rotate, 0deg);
+  }
+}
+
+/* A heading, word by word: each word rises out of the paper a beat after the
+   one before it and settles flat. `--wi` is the word's index, written by
+   `PressWords`; the range below shifts with it, so one scroll drives the whole
+   sentence. */
+@keyframes press-word {
+  from {
+    opacity: 0.05;
+    translate: 0 0.72em;
+    scale: 1.06;
+    rotate: var(--press-word-rotate, 0deg);
+  }
+}
+
+/* A card's footer line printing after the card body has landed. */
+@keyframes press-foot {
+  from {
+    opacity: 0.1;
+    translate: 0 0.9rem;
+  }
+}
+
+/* A stamp hits the sheet: overshoot, then flat. */
+@keyframes press-stamp {
+  from {
+    opacity: 0.18;
+    scale: 1.75;
+    rotate: -11deg;
+  }
+
+  58% {
+    opacity: 1;
+    scale: 0.94;
+    rotate: 1.5deg;
+  }
+}
+
+/* A screenshot comes into focus as its window enters. */
+@keyframes press-shot {
+  from {
+    scale: var(--press-zoom, 1.1);
+  }
+}
+
+/* Decorative ink drifts a little against the copy as the card passes. */
+@keyframes press-drift {
+  from {
+    translate: 0 calc(var(--press-drift, 1.25rem) * -1);
+  }
+
+  to {
+    translate: 0 var(--press-drift, 1.25rem);
+  }
+}
+
+/* The registration band sweeping a section's heading rule. */
+@keyframes press-reg {
+  0% {
+    opacity: 0;
+    translate: 100% 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: -100% 0;
+  }
+}
+
+/* The header's progress rule. */
+@keyframes press-header-ink {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}
+
+/* ---------------------------------------------------------- scene beats */
+
+/* The frame rule drawing across the sheet. */
+@keyframes press-rule {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* The section's word counter-drifting against the copy. */
+@keyframes press-chapter {
+  from {
+    translate: 0 3rem;
+  }
+
+  to {
+    translate: 0 -3rem;
+  }
+}
+
+/* The plate slipping under the sheet. */
+@keyframes press-plate {
+  from {
+    translate: 0 -1.5rem;
+    rotate: -0.75deg;
+  }
+
+  to {
+    translate: 0 1.5rem;
+    rotate: 0.75deg;
+  }
+}
+
+/* A second, misregistered impression of the screenshot. It ramps in from
+   nothing, drifts into register and fades: `forwards`, not `both`, so the
+   window never carries a coral block before the card is entered. */
+@keyframes press-ghost {
+  0% {
+    opacity: 0;
+    translate: 0.4rem 0.55rem;
+    scale: 1.012;
+    rotate: -0.4deg;
+  }
+
+  22% {
+    opacity: 0.5;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+/* The print head crossing a shot. */
+@keyframes press-scan {
+  0% {
+    opacity: 0;
+    translate: 100% 0;
+  }
+
+  18% {
+    opacity: 0.32;
+  }
+
+  82% {
+    opacity: 0.32;
+  }
+
+  100% {
+    opacity: 0;
+    translate: -100% 0;
+  }
+}
+
+/* Copy riding against the screenshot: a small counter-parallax. */
+@keyframes press-counter {
+  from {
+    translate: 0 0.75rem;
+  }
+
+  to {
+    translate: 0 -0.75rem;
+  }
+}
+
+/* A printed index landing on the shot. */
+@keyframes press-index {
+  from {
+    opacity: 0.25;
+    scale: 1.35;
+    rotate: -6deg;
+  }
+}
+
+/* The invoice's gauge filling as the card is pulled through. */
+@keyframes press-gauge {
+  from {
+    scale: 1 0;
+  }
+}
+
+/* Invoice rows printing one behind the last. */
+@keyframes press-rows {
+  from {
+    opacity: 0.4;
+    translate: 0 0.65rem;
+  }
+}
+
+/* The price block settling onto the sheet. */
+@keyframes press-total {
+  from {
+    opacity: 0.4;
+    scale: 0.94;
+    translate: 0 0.5rem;
+  }
+}
+
+/* The highlighter strike under the price. */
+@keyframes press-total-ink {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* Explicit ends for the three details whose resting style *is* their “before”
+   value: the scrubbed tier owns that state, so the fallback has to spell out
+   where the ink finishes. */
+@keyframes press-rule-armed {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}
+
+@keyframes press-gauge-armed {
+  from {
+    scale: 1 0;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}
+
+@keyframes press-total-ink-armed {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}
+
+/* The footer ticker drifting with the page, not on a timer. */
+@keyframes press-ticker {
+  from {
+    translate: var(--press-ticker, 1.25rem) 0;
+  }
+
+  to {
+    translate: calc(var(--press-ticker, 1.25rem) * -1) 0;
+  }
+}
+
+/* ---------------------------------------------------------------- wiring */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Named timelines. A section carries the scene one; a card carries the
+       object ones, because its own children are often trapped in an
+       `overflow: hidden` window (see the shot note below). */
+    .press-sheet {
+      view-timeline-name: --press-sheet;
+    }
+
+    .press-invoice-host {
+      view-timeline-name: --press-invoice;
+    }
+
+    /* Beats start as the block crosses the bottom edge and finish roughly a
+       third of the way up the viewport, so a block prints while the reader is
+       still moving instead of snapping in at the edge. `cover` percentages are
+       measured against the block's whole trip, not its first box-height. */
+    .press-in,
+    .press-stagger > * {
+      animation: press-rise linear both;
+      animation-timeline: view();
+      animation-range: cover 1% cover 34%;
+    }
+
+    /* Blocks that are already quiet on the page: smaller travel. */
+    .press-in--soft {
+      --press-lift: 1.1rem;
+      animation-range: cover 0% cover 26%;
+    }
+
+    /* A printed object landing: taller travel, a tilt and a slight scale. */
+    .press-in--sheet {
+      --press-lift: 2.75rem;
+      --press-scale: 0.94;
+      --press-rotate: -1.6deg;
+      animation-range: cover 0% cover 30%;
+    }
+
+    /* A printed card leans a hair while it settles, and comes up flat. */
+    .press-tilt:nth-child(odd) {
+      --press-rotate: 0.4deg;
+    }
+
+    .press-tilt:nth-child(even) {
+      --press-rotate: -0.4deg;
+    }
+
+    /* Cascades inside a group that shares an entrance. */
+    .press-late {
+      animation-range: cover 5% cover 42%;
+    }
+
+    .press-later {
+      animation-range: cover 9% cover 48%;
+    }
+
+    /* A row of cards: each one a touch behind the last, so the row prints
+       across instead of all at once. On a phone the cards stack and enter one
+       by one, and the offsets simply disappear into the natural timing. */
+    .press-stagger > *:nth-child(2) {
+      animation-range: cover 3% cover 38%;
+    }
+
+    .press-stagger > *:nth-child(3) {
+      animation-range: cover 5% cover 43%;
+    }
+
+    .press-stagger > *:nth-child(4) {
+      animation-range: cover 7% cover 48%;
+    }
+
+    .press-stagger > *:nth-child(n + 5) {
+      animation-range: cover 9% cover 54%;
+    }
+
+    /* Big headings print word by word: the range slides with the word's
+       index, so the sentence lands left to right (right to left in RTL) while
+       the scroll is still moving. Kept under one third of the trip so a long
+       heading never lags behind its own scene. */
+    .press-word {
+      animation: press-word linear both;
+      animation-timeline: view();
+      animation-range: cover calc(0% + var(--wi, 0) * 1.5%)
+        cover calc(30% + var(--wi, 0) * 1.5%);
+    }
+
+    /* The card's footer rule and note print after the card has settled. */
+    .press-card-foot {
+      animation: press-foot linear both;
+      animation-timeline: view();
+      animation-range: cover 8% cover 40%;
+    }
+
+    .press-stagger--soft > * {
+      --press-lift: 1rem;
+      --press-scale: 1;
+    }
+
+    /* Stamps (the corner notes) thump in with the site's stamp easing. */
+    .press-stamp {
+      animation-name: press-stamp;
+      animation-fill-mode: both;
+      animation-timing-function: var(--ease-stamp);
+      animation-timeline: view();
+      animation-range: cover 0% cover 32%;
+    }
+
+    /* Screenshots settle inside their window. The window crops the hover zoom
+       with `overflow: hidden`, which quietly makes every clipping ancestor a
+       scrollport for the image, and `view()` always measures against the nearest
+       one — a box the image always fills, so it would finish instantly. The
+       card's own `<article>` sits outside those clipping boxes, so it carries a
+       named timeline that follows the card through the page instead. */
+    .press-shot-host {
+      view-timeline-name: --press-shot;
+    }
+
+    .press-shot img {
+      animation-name: press-shot;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-timeline: --press-shot;
+      animation-range: cover 0% cover 38%;
+    }
+
+    /* Cards carry a timeline for the ink drifting inside them: a decorative
+       child would otherwise be trapped by the card's `overflow: hidden`. */
+    .press-stagger > * {
+      view-timeline-name: --press-card;
+    }
+
+    .press-drift {
+      animation: press-drift linear both;
+      animation-timeline: --press-card;
+      animation-range: cover;
+    }
+
+    /* The registration band reads its heading's timeline, not its own 2px box. */
+    .press-reg-host {
+      view-timeline-name: --press-reg;
+    }
+
+    .press-reg__band {
+      animation: press-reg linear both;
+      animation-timeline: --press-reg;
+      animation-range: cover;
+    }
+
+    /* --- scene tier: driven by the section, never latched ------------------ */
+
+    .press-rule {
+      animation: press-rule linear forwards;
+      animation-timeline: --press-sheet;
+      animation-range: entry 0% entry 14%;
+    }
+
+    .press-chapter {
+      animation: press-chapter linear both;
+      animation-timeline: --press-sheet;
+      animation-range: cover;
+    }
+
+    .press-plate {
+      animation: press-plate linear both;
+      animation-timeline: --press-sheet;
+      animation-range: cover;
+    }
+
+    /* --- object moments -------------------------------------------------- */
+
+    .press-ghost {
+      animation: press-ghost linear forwards;
+      animation-timeline: --press-shot;
+      animation-range: cover 2% cover 28%;
+    }
+
+    .press-scan__band {
+      animation: press-scan linear forwards;
+      animation-timeline: --press-shot;
+      animation-range: cover 0% cover 24%;
+    }
+
+    .press-counter {
+      animation: press-counter linear both;
+      animation-timeline: --press-shot;
+      animation-range: cover;
+    }
+
+    .press-index {
+      animation: press-index var(--ease-stamp) both;
+      animation-timeline: --press-shot;
+      animation-range: cover 0% cover 34%;
+    }
+
+    .press-gauge__fill {
+      animation: press-gauge linear forwards;
+      animation-timeline: --press-invoice;
+      animation-range: cover;
+    }
+
+    .press-rows > * {
+      animation: press-rows linear both;
+      animation-timeline: --press-invoice;
+      animation-range: cover 0% cover 24%;
+    }
+
+    .press-rows > *:nth-child(2) {
+      animation-range: cover 3% cover 27%;
+    }
+
+    .press-rows > *:nth-child(3) {
+      animation-range: cover 6% cover 30%;
+    }
+
+    .press-rows > *:nth-child(4) {
+      animation-range: cover 9% cover 33%;
+    }
+
+    .press-rows > *:nth-child(n + 5) {
+      animation-range: cover 12% cover 36%;
+    }
+
+    .press-total {
+      animation: press-total linear both;
+      animation-timeline: --press-invoice;
+      animation-range: cover 18% cover 36%;
+    }
+
+    .press-total__ink {
+      animation: press-total-ink linear forwards;
+      animation-timeline: --press-invoice;
+      animation-range: cover 22% cover 34%;
+    }
+
+    .press-ticker {
+      animation: press-ticker linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .site-header__ink {
+      animation-name: press-header-ink;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* ------------------------------------------------------------- fallback tier */
+
+/* Engines without scroll timelines get the same print through one
+   IntersectionObserver: `PressReveal` arms a block with `data-press="in"` as it
+   enters, and the block plays the keyframes once, with the same easing and the
+   same resting state. A block that is never armed simply sits there printed,
+   so a failed observer costs the visitor nothing. */
+
+@supports not (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .press-in[data-press="in"],
+    .press-stagger > *[data-press="in"] {
+      animation: press-rise 0.62s var(--ease-craft) both;
+    }
+
+    .press-in--soft[data-press="in"] {
+      --press-lift: 1rem;
+    }
+
+    .press-in--sheet[data-press="in"] {
+      --press-lift: 2.25rem;
+      --press-scale: 0.968;
+      --press-rotate: -1.25deg;
+    }
+
+    .press-late[data-press="in"] {
+      animation-delay: 60ms;
+    }
+
+    .press-later[data-press="in"] {
+      animation-delay: 110ms;
+    }
+
+    .press-tilt:nth-child(odd)[data-press="in"] {
+      --press-rotate: 0.4deg;
+    }
+
+    .press-tilt:nth-child(even)[data-press="in"] {
+      --press-rotate: -0.4deg;
+    }
+
+    /* A row prints across: each card a beat behind the last. */
+    .press-stagger > *[data-press="in"]:nth-child(2) {
+      animation-delay: 70ms;
+    }
+
+    .press-stagger > *[data-press="in"]:nth-child(3) {
+      animation-delay: 130ms;
+    }
+
+    .press-stagger > *[data-press="in"]:nth-child(4) {
+      animation-delay: 190ms;
+    }
+
+    .press-stagger > *[data-press="in"]:nth-child(n + 5) {
+      animation-delay: 250ms;
+    }
+
+    .press-stamp[data-press="in"] {
+      animation: press-stamp 0.58s var(--ease-stamp) both;
+    }
+
+    /* The heading lands word by word, exactly like the scrubbed tier: the
+       words share the timeline of their own heading, and a 38ms step per word
+       reproduces the range offset. */
+    .press-word[data-press="in"] {
+      animation: press-word 0.56s var(--ease-craft) both;
+      animation-delay: calc(var(--wi, 0) * 38ms);
+    }
+
+    .press-card-foot[data-press="in"] {
+      animation: press-foot 0.6s var(--ease-craft) 0.12s both;
+    }
+
+    /* The screenshot develops: the frame settles from just-too-close, and the
+       second impression and print head cross it once. */
+    .press-shot-host[data-press="in"] .press-shot img {
+      animation: press-shot 0.95s var(--ease-craft) both;
+    }
+
+    .press-shot-host[data-press="in"] .press-ghost {
+      animation: press-ghost 1.15s ease-out both;
+    }
+
+    .press-shot-host[data-press="in"] .press-scan__band {
+      animation: press-scan 1.15s ease-out both;
+    }
+
+    .press-shot-host[data-press="in"] .press-index {
+      animation: press-index 0.6s var(--ease-stamp) both;
+    }
+
+    .press-rule[data-press="in"] {
+      animation: press-rule-armed 0.72s var(--ease-craft) both;
+    }
+
+    .press-reg[data-press="in"] .press-reg__band {
+      animation: press-reg 1.5s ease-out both;
+    }
+
+    .press-gauge[data-press="in"] .press-gauge__fill {
+      animation: press-gauge-armed 1s var(--ease-craft) both;
+    }
+
+    .press-rows[data-press="in"] > * {
+      animation: press-rows 0.55s var(--ease-craft) both;
+    }
+
+    .press-rows[data-press="in"] > *:nth-child(2) {
+      animation-delay: 50ms;
+    }
+
+    .press-rows[data-press="in"] > *:nth-child(3) {
+      animation-delay: 100ms;
+    }
+
+    .press-rows[data-press="in"] > *:nth-child(4) {
+      animation-delay: 150ms;
+    }
+
+    .press-rows[data-press="in"] > *:nth-child(n + 5) {
+      animation-delay: 200ms;
+    }
+
+    .press-total[data-press="in"] {
+      animation: press-total 0.6s var(--ease-craft) both;
+    }
+
+    .press-total[data-press="in"] .press-total__ink {
+      animation: press-total-ink-armed 0.7s var(--ease-craft) 0.18s both;
+    }
+
+    /* The scene tier is paper, not copy: it drifts once under the content as its
+       section arrives and then stops. On the scrubbed tier this same drift is
+       tied to the scroll position and costs nothing while the reader sits still;
+       a looping version here would keep the compositor awake for the whole read
+       on exactly the old phones this tier exists for. Transform only, so the
+       layer is painted once. */
+    .press-chapter[data-press="live"] {
+      animation: press-chapter 9s linear 1 both;
+    }
+
+    .press-plate[data-press="live"] {
+      animation: press-plate 9s linear 1 both;
+    }
+
+    .press-ticker[data-press="live"] {
+      animation: press-ticker 12s linear 1 both;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ mobile */
+
+@media (max-width: 47.99rem) {
+  /* Less travel and a smaller zoom: on a phone the content is already close
+     to the thumb, so a big move reads as lag rather than craft. */
+  .press-stagger > * {
+    --press-lift: 2.3rem;
+    --press-scale: 0.92;
+  }
+
+  .press-in {
+    --press-lift: 2.3rem;
+  }
+
+  /* A phone heading is often two or three lines, so the words travel less and
+     rush a little more: the sentence must be readable before the thumb gets
+     there. */
+  .press-word {
+    animation-range: cover calc(0% + var(--wi, 0) * 1.2%)
+      cover calc(26% + var(--wi, 0) * 1.2%);
+  }
+
+  .press-stamp {
+    animation-range: cover 6% cover 24%;
+  }
+
+  .press-shot img {
+    --press-zoom: 1.07;
+  }
+
+  /* A phone sees less of the window at once, so the pan gets smaller too. */
+  .press-drift {
+    --press-drift: 0.5rem;
+  }
+
+  /* No second image on a phone: the ghost and the scan are a desktop luxury. */
+  .press-ghost,
+  .press-scan {
+    display: none;
+  }
+
+  .press-chapter {
+    opacity: 0.06;
+  }
+
+  .press-chapter__word {
+    font-size: 4.5rem;
+  }
+
+  .press-plate {
+    display: none;
+  }
+
+  .press-gauge {
+    inline-size: 2px;
+  }
+
+  .press-ticker {
+    --press-ticker: 0.6rem;
+  }
+}
+
+/* ------------------------------------------------------------------- touch */
+
+/* A touch screen has no hover, so pressing a card answers instead: the sheet
+   sinks a pixel into the paper and its ink shadow tightens. */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .craft-card:active {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 0 var(--color-coral);
+  }
+}
+
+/* ----------------------------------------------------------------- printed */
+
+/* A finished block stays printed. A scroll timeline is scrubbed by nature, so
+   without this a block would un-print as soon as the page moved back up.
+   `PressReveal` marks each block once its reveal has completed, and removing the
+   animation hands it back to its resting state — the exact values the last
+   keyframe holds, so the handover is invisible. Scene-tier decor is deliberately
+   absent: it is supposed to keep moving. */
+[data-press="done"] {
+  animation: none;
+}
+
+[data-press="done"] .press-shot img {
+  animation: none;
+}
+
+[data-press="done"] .press-ghost,
+[data-press="done"] .press-scan__band {
+  animation: none;
+}

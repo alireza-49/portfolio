@@ -311,6 +311,58 @@ every preset and scenario.
   off (`isAnimationActive={false}`); they render empty paths in prerender, so use the CSS fade/draw
   classes instead.
 
+### Home hero
+
+- The hero entrance is the press run in `src/app/hero.css`: every beat is CSS keyed off one
+  `--hero-at` time variable (`animation-delay: calc(var(--hero-at) + …)`), the ink arrives
+  `print-in`-style with no `opacity: 0`, and `HOME_MOTION.pressEndMs` must stay equal to the largest
+  `animation-range` percentage so the scroll-press stops exactly where the load-press ended
+  (`src/components/__tests__/home-motion.test.ts` asserts this and allow-lists the animated
+  properties — `${property}: ${value}` strings in declarations are what breaks it).
+- The run is armed, never waited on: `hero-section.tsx` sets `data-hero="run"` from a module-scope
+  `useLayoutEffect` (before the first paint), not a `useEffect` + `requestAnimationFrame` boot. Do
+  not feed the same keyframes a second playhead — they would re-print the hero.
+- Numbers that animate are CSS counters, not rAF loops: `@property --hero-score` + `@counter-style
+  hero-figure` + `counter-reset` live in `hero.css` (the test forbids `@property` in
+  `home-motion.css`). The prerendered figure is the real value, so no ۰ flash; keep an `sr-only`
+  copy for assistive tech.
+- `prefers-reduced-motion` keeps the end state (ink at `opacity: 1`, gauge at its real offset) —
+  never a transition-only substitute that leaves the text invisible.
+- Below `48rem` the spec sheet starts paused (`.hero-sheet[data-print]`) and prints when an
+  `IntersectionObserver` sets `data-print="in"`; the pause rule is scoped to `scripting: enabled` so
+  a no-JS phone still gets the finished sheet.
+- Mobile hero: both CTAs must clear the `844` fold; keep the promise grid 2×2, tap targets ≥40px,
+  and avoid `requestAnimationFrame` per frame on touch (`custom-cursor` is already gated).
+
+### Home scroll print
+
+- Everything below the hero is `src/app/home-motion.css`, scrubbed by
+  `animation-timeline: view()` at zero per-frame JavaScript. Three tiers never mix: `beat` (the
+  element's own `view()` timeline, latched by `PressReveal`), `scene` (a section's named
+  `--press-sheet` drift, never latched) and `moment` (a card's named `--press-shot` / `--press-invoice`
+  timeline). Do not add a JS scroll listener or a timer for a reveal; do not move a beat onto
+  `scroll(root)`.
+- `press-reveal.tsx` owns both engines. `PRESS_PRINT_END` must stay equal to the largest `cover` end
+  among the beat ranges (currently `0.54`) — `src/components/__tests__/home-motion.test.ts` derives
+  that from the stylesheet and fails on drift. `LATCH_SELECTOR` and `ARM_SELECTOR` must list every
+  class the stylesheet styles as a beat, or a block stays mid-reveal (Chromium) / unprinted (iOS).
+- Big headings print word by word: `PrintedHeading` (`src/components/printed-heading.tsx`) splits on
+  whitespace into `.press-word` inline-blocks carrying `--wi` and alternates
+  `--press-word-rotate`, with an `sr-only` copy of the sentence. Keep the literal space between the
+  words so line breaking stays identical to plain text, and never add `opacity: 0` to the base
+  state — the resting page must be fully printed.
+- Cascades are the `press-stagger` containers (`.press-stagger > *` + nth-child offsets), and the
+  soft variant (`--press-scale: 1`, 1rem lift) is for interactive rows — radio options, form
+  fields — where a scaling control looks broken. A card body uses `press-in` + `press-late` /
+  `press-later` for its heading and copy, and `.press-card-foot` for its footer.
+- Mobile is the reference: shorter travel, smaller zoom, and `.press-chapter` ghost words stay
+  visible (no `.press-plate` / `.press-scan` below `48rem`) so the page keeps drifting between
+  beats. Keep the composed amplitude — a beat that finishes inside ~25% of the element's trip
+  reads as no animation on a phone.
+- `prefers-reduced-motion` and an engine without scroll timelines land on the same resting page;
+  the fallback tier arms `[data-press="in"]` with `animation-fill-mode: both` so a delayed word never
+  flashes its final state first.
+
 ### Type, language and hand-off
 
 - Studio typefaces are the raw files in `public/fonts`: declare them in `src/app/create/fonts.css`

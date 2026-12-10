@@ -1,7 +1,10 @@
 import { connection } from "next/server";
+import "./hero.css";
+import "./home-motion.css";
 import { ContactSection } from "@/components/contact-section";
 import { EstimatorSection } from "@/components/estimator-section";
 import { HeroSection } from "@/components/hero-section";
+import { PressReveal } from "@/components/press-reveal";
 import { ProjectsSection } from "@/components/projects-section";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -18,6 +21,7 @@ export default async function Home() {
   return (
     <>
       <SiteHeader />
+      <PressReveal />
       <main className='flex w-full flex-1 flex-col bg-paper pt-15' dir='rtl'>
         <HeroSection />
         <WhyMeSection />

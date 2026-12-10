@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import { cn } from "cn";
 import { Card } from "@/components/ui/card";
+import { PressChapter } from "@/components/press-chapter";
+import { PrintedHeading } from "@/components/printed-heading";
 
 const REASONS = [
   {
@@ -58,50 +60,58 @@ export function WhyMeSection() {
   return (
     <section
       id='why-me-section'
-      className='w-full scroll-mt-16 border-b-[2.5px] border-indigo-ink bg-paper-dim px-4 py-12 sm:px-8 lg:px-12'
+      className='press-sheet w-full scroll-mt-16 border-b-[2.5px] border-indigo-ink bg-paper-dim px-4 py-12 sm:px-8 lg:px-12'
     >
+      <PressChapter word='چرا' />
+      <span
+        aria-hidden
+        className='press-plate end-8 top-6 h-28 w-28 rounded-full border-2 border-dashed border-coral/30 bg-coral/5'
+      />
       <div className='mx-auto flex max-w-7xl flex-col gap-10'>
-        <div className='flex flex-col justify-between gap-4 border-b-[2px] border-indigo-ink pb-6 md:flex-row md:items-end'>
+        <div className='press-reg-host flex flex-col justify-between gap-4 border-b-[2px] border-indigo-ink pb-6 md:flex-row md:items-end'>
           <h2 className='text-[1.625rem] font-black text-indigo-ink sm:text-[2.125rem]'>
-            چرا کار با یک سازنده مستقل بهتر و کم هزینه تر است؟
+            <PrintedHeading text='چرا کار با یک سازنده مستقل بهتر و کم هزینه تر است؟' />
           </h2>
-          <div className='riso-stamp-mustard self-start text-xs font-bold md:self-auto p-1 rounded-4xl'>
+          <div className='press-stamp riso-stamp-mustard self-start text-xs font-bold md:self-auto p-1 rounded-4xl'>
             بدون بوروکراسی شرکتی، مستقیم با خود سازنده
           </div>
+          <span aria-hidden className='press-reg'>
+            <span className='press-reg__band' />
+          </span>
         </div>
 
-        <div className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4'>
+        <div className='press-stagger grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4'>
           {REASONS.map((reason) => (
             <Card
               key={reason.title}
-              className='craft-card relative flex flex-col justify-between gap-0 overflow-hidden rounded-sm bg-paper-light p-6'
+              className='press-tilt craft-card relative flex flex-col justify-between gap-0 overflow-hidden rounded-sm bg-paper-light p-6'
             >
               <div
                 aria-hidden
                 className={cn(
-                  "absolute -top-6 -left-6 h-16 w-16 rounded-full",
+                  "press-drift absolute -top-6 -left-6 h-16 w-16 rounded-full",
                   reason.blob,
                 )}
               />
               <div>
                 <div
                   className={cn(
-                    "mb-4 flex h-12 w-12 items-center justify-center rounded-sm border-[2px] border-indigo-ink",
+                    "press-stamp mb-4 flex h-12 w-12 items-center justify-center rounded-sm border-[2px] border-indigo-ink",
                     reason.iconBox,
                   )}
                 >
                   <reason.icon className='size-[1.625rem]' />
                 </div>
-                <h3 className='pb-2 text-[1.1875rem] font-extrabold text-indigo-ink'>
+                <h3 className='press-in press-late pb-2 text-[1.1875rem] font-extrabold text-indigo-ink'>
                   {reason.title}
                 </h3>
-                <p className='text-sm leading-relaxed text-indigo-light'>
+                <p className='press-in press-later text-sm leading-relaxed text-indigo-light'>
                   {reason.body}
                 </p>
               </div>
               <div
                 className={cn(
-                  "mt-5 flex items-center justify-between border-t-2 border-dashed border-indigo-ink/20 pt-3 text-xs font-bold",
+                  "press-card-foot mt-5 flex items-center justify-between border-t-2 border-dashed border-indigo-ink/20 pt-3 text-xs font-bold",
                   reason.footerTone,
                 )}
               >
