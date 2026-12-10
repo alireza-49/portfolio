@@ -313,55 +313,40 @@ every preset and scenario.
 
 ### Home hero
 
-- The hero entrance is the press run in `src/app/hero.css`: every beat is CSS keyed off one
-  `--hero-at` time variable (`animation-delay: calc(var(--hero-at) + …)`), the ink arrives
-  `print-in`-style with no `opacity: 0`, and `HOME_MOTION.pressEndMs` must stay equal to the largest
-  `animation-range` percentage so the scroll-press stops exactly where the load-press ended
-  (`src/components/__tests__/home-motion.test.ts` asserts this and allow-lists the animated
-  properties — `${property}: ${value}` strings in declarations are what breaks it).
-- The run is armed, never waited on: `hero-section.tsx` sets `data-hero="run"` from a module-scope
-  `useLayoutEffect` (before the first paint), not a `useEffect` + `requestAnimationFrame` boot. Do
-  not feed the same keyframes a second playhead — they would re-print the hero.
-- Numbers that animate are CSS counters, not rAF loops: `@property --hero-score` + `@counter-style
-  hero-figure` + `counter-reset` live in `hero.css` (the test forbids `@property` in
-  `home-motion.css`). The prerendered figure is the real value, so no ۰ flash; keep an `sr-only`
-  copy for assistive tech.
-- `prefers-reduced-motion` keeps the end state (ink at `opacity: 1`, gauge at its real offset) —
-  never a transition-only substitute that leaves the text invisible.
+- The hero entrance stays CSS-first in `src/app/hero.css`: every beat is keyed off `--hero-at`
+  with no `opacity: 0` SSR trap so LCP paints immediately without waiting on JS hydration.
+- Numbers that animate are CSS counters (`@property --hero-score` + `@counter-style hero-figure`
+  + `counter-reset` in `hero.css`), with an `sr-only` copy for assistive tech.
+- `prefers-reduced-motion` keeps the end state (ink at `opacity: 1`, gauge at its real offset,
+  signature drawn) — never a transition-only substitute that leaves text invisible.
 - Below `48rem` the spec sheet starts paused (`.hero-sheet[data-print]`) and prints when an
   `IntersectionObserver` sets `data-print="in"`; the pause rule is scoped to `scripting: enabled` so
-  a no-JS phone still gets the finished sheet.
-- Mobile hero: both CTAs must clear the `844` fold; keep the promise grid 2×2, tap targets ≥40px,
-  and avoid `requestAnimationFrame` per frame on touch (`custom-cursor` is already gated).
+  a no-JS phone still gets the finished sheet. Delivery plan bars, barcode, and `.hero-signature-path`
+  stay visible on mobile too.
+- Mobile hero: both CTAs clear the `844` fold; keep the promise grid 2×2, tap targets ≥40px,
+  amplified `--hero-sy` scroll parallax via `useHeroMotion`, and avoid `requestAnimationFrame` per
+  frame on touch (`custom-cursor` is gated to fine pointers).
 
 ### Home scroll print
 
-- Everything below the hero is `src/app/home-motion.css`, scrubbed by
-  `animation-timeline: view()` at zero per-frame JavaScript. Three tiers never mix: `beat` (the
-  element's own `view()` timeline, latched by `PressReveal`), `scene` (a section's named
-  `--press-sheet` drift, never latched) and `moment` (a card's named `--press-shot` / `--press-invoice`
-  timeline). Do not add a JS scroll listener or a timer for a reveal; do not move a beat onto
-  `scroll(root)`.
-- `press-reveal.tsx` owns both engines. `PRESS_PRINT_END` must stay equal to the largest `cover` end
-  among the beat ranges (currently `0.54`) — `src/components/__tests__/home-motion.test.ts` derives
-  that from the stylesheet and fails on drift. `LATCH_SELECTOR` and `ARM_SELECTOR` must list every
-  class the stylesheet styles as a beat, or a block stays mid-reveal (Chromium) / unprinted (iOS).
-- Big headings print word by word: `PrintedHeading` (`src/components/printed-heading.tsx`) splits on
-  whitespace into `.press-word` inline-blocks carrying `--wi` and alternates
-  `--press-word-rotate`, with an `sr-only` copy of the sentence. Keep the literal space between the
-  words so line breaking stays identical to plain text, and never add `opacity: 0` to the base
-  state — the resting page must be fully printed.
-- Cascades are the `press-stagger` containers (`.press-stagger > *` + nth-child offsets), and the
-  soft variant (`--press-scale: 1`, 1rem lift) is for interactive rows — radio options, form
-  fields — where a scaling control looks broken. A card body uses `press-in` + `press-late` /
-  `press-later` for its heading and copy, and `.press-card-foot` for its footer.
-- Mobile is the reference: shorter travel, smaller zoom, and `.press-chapter` ghost words stay
-  visible (no `.press-plate` / `.press-scan` below `48rem`) so the page keeps drifting between
-  beats. Keep the composed amplitude — a beat that finishes inside ~25% of the element's trip
-  reads as no animation on a phone.
-- `prefers-reduced-motion` and an engine without scroll timelines land on the same resting page;
-  the fallback tier arms `[data-press="in"]` with `animation-fill-mode: both` so a delayed word never
-  flashes its final state first.
+- Everything below the hero uses a hybrid `motion/react` architecture in
+  `src/components/home-motion/` (`HomeMotionProvider` with `LazyMotion` + `domAnimation` +
+  `MotionConfig reducedMotion="user"`) paired with structural/compositor helpers in
+  `src/app/home-motion.css`. This gives iOS Safari, Android Chrome, and desktop identical
+  spring-smoothed scroll scrubbing (`useScroll` + `useSpring`) and touch feedback (`TapInkBurst`,
+  `whileTap`) with zero idle battery drain.
+- `HomeMotionProvider` wraps both `src/app/page.tsx` and `src/components/public-page-shell.tsx` so
+  `SiteHeader` and `SiteFooter` work identically on `/`, `/blog`, `/track`, and `not-found`.
+- SEO & SSR invariant: never use `initial={{ opacity: 0 }}` on SSR-rendered content blocks
+  (`ScrollCard`, `PrintedHeading`, `ScrollSection`); keep `overflow-x-clip` (never `overflow-hidden`)
+  on scroll-tracked sections so `useScroll` and sticky elements never break.
+- `PrintedHeading` (`src/components/printed-heading.tsx`) splits on whitespace into `.press-word`
+  inline-blocks scrubbed by scroll, keeping an `sr-only` copy of the sentence and literal spaces
+  between words.
+- `src/components/__tests__/home-motion.test.ts` and `home-motion-ssr.test.ts` enforce the
+  compositor-only keyframe, `reducedMotion="user"`, `overflow-x-clip`, and no-`opacity: 0` SSR
+  contracts. `globals.css` scopes `.craft-card:hover` / `.craft-btn:hover` to `@media (hover: hover)`
+  and suppresses infinite `.animate-ping` / `.animate-pulse` on `@media (hover: none)`.
 
 ### Type, language and hand-off
 
@@ -413,3 +398,11 @@ every preset and scenario.
 npx tsc --noEmit && npx eslint src && npm test && npm run build
 npm run db:setup   # once per database (reads DATABASE_URL)
 ```
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

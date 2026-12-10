@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AnimatePresence, m, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { Coffee, Menu } from "lucide-react";
 import Link from "next/link";
 import { BrandMarkButton } from "@/components/brand-mark";
@@ -33,6 +34,7 @@ const CREATE_LINK: NavLink = { href: "/create", label: "ساخت آنلاین" }
  * printing on it.
  */
 const CHAPTERS = [
+  { id: "hero-section", word: "شروع" },
   { id: "why-me-section", word: "چرا" },
   { id: "projects-container", word: "کارها" },
   { id: "estimator-section", word: "برآورد" },
@@ -42,6 +44,13 @@ const CHAPTERS = [
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [chapter, setChapter] = useState<string | null>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
 
   /**
    * One observer, one state change per crossing: the stamp follows the section
@@ -140,7 +149,7 @@ export function SiteHeader() {
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
               aria-label='منوی ناوبری'
-              className='craft-btn flex size-11 items-center justify-center rounded-sm border-[2.5px] border-indigo-ink bg-paper-light text-indigo-ink lg:hidden'
+              className='craft-btn flex size-11 items-center justify-center rounded-sm border-[2.5px] border-indigo-ink bg-paper-light text-indigo-ink transition-transform active:scale-95 lg:hidden'
             >
               <Menu className='size-4' />
             </SheetTrigger>
@@ -157,18 +166,35 @@ export function SiteHeader() {
               </SheetHeader>
               <nav className='px-4'>
                 <ul className='flex flex-col divide-y divide-dashed divide-indigo-ink/20'>
-                  {NAV_LINKS.map((link) => (
-                    <li key={link.href}>
+                  {NAV_LINKS.map((link, index) => (
+                    <m.li
+                      key={link.href}
+                      initial={reduce ? false : { x: -18, opacity: 0.4 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      transition={{
+                        delay: index * 0.045,
+                        duration: 0.28,
+                        ease: [0.16, 1, 0.3, 1],
+                      }}
+                    >
                       <Link
                         href={link.href}
                         onClick={() => setOpen(false)}
-                        className='block py-3 text-sm font-bold text-indigo-ink transition-colors hover:text-coral'
+                        className='block py-3 text-sm font-bold text-indigo-ink transition-colors active:text-coral hover:text-coral'
                       >
                         {link.label}
                       </Link>
-                    </li>
+                    </m.li>
                   ))}
-                  <li>
+                  <m.li
+                    initial={reduce ? false : { x: -18, opacity: 0.4 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    transition={{
+                      delay: NAV_LINKS.length * 0.045,
+                      duration: 0.28,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                  >
                     <Link
                       href={CREATE_LINK.href}
                       onClick={() => setOpen(false)}
@@ -176,23 +202,35 @@ export function SiteHeader() {
                     >
                       {CREATE_LINK.label}
                     </Link>
-                  </li>
+                  </m.li>
                 </ul>
               </nav>
             </SheetContent>
           </Sheet>
         </div>
       </div>
-      <span aria-hidden className='site-header__ink' />
-      {chapter ? (
-        <div className='pointer-events-none absolute inset-x-0 -bottom-[1.15rem] flex justify-start px-4 sm:px-8'>
-          {/* Remounted on every change, so the stamp thumps in each time the
-              sheet turns a page. */}
-          <span key={chapter} aria-hidden className='site-chapter'>
-            {chapter}
-          </span>
-        </div>
-      ) : null}
+      <m.span
+        aria-hidden
+        className='site-header__ink'
+        style={reduce ? { scaleX: 0 } : { scaleX }}
+      />
+      <div className='pointer-events-none absolute inset-x-0 -bottom-[1.35rem] flex justify-start px-4 sm:px-8'>
+        <AnimatePresence mode='popLayout'>
+          {chapter ? (
+            <m.span
+              key={chapter}
+              aria-hidden
+              className='site-chapter'
+              initial={reduce ? false : { scale: 1.35, rotate: -8, y: -6 }}
+              animate={{ scale: 1, rotate: -1.5, y: 0 }}
+              exit={reduce ? undefined : { scale: 0.8, opacity: 0, y: 4 }}
+              transition={{ type: "spring", stiffness: 420, damping: 22 }}
+            >
+              {chapter}
+            </m.span>
+          ) : null}
+        </AnimatePresence>
+      </div>
     </header>
   );
 }

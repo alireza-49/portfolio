@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
+import { HomeMotionProvider } from "@/components/home-motion/motion-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
 /** Public pages keep the site chrome; only the console drops it. */
 export function PublicPageShell({ children }: { children: ReactNode }) {
   return (
-    <>
+    <HomeMotionProvider>
       <SiteHeader />
       <main
         dir='rtl'
@@ -14,6 +15,6 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <SiteFooter />
-    </>
+    </HomeMotionProvider>
   );
 }

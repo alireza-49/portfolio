@@ -63,6 +63,11 @@ export function useHeroMotion(ref: HeroMotionRef) {
       write("--hero-sy", scrollP.toFixed(3));
       write("--hero-px", pointerX.toFixed(3));
       write("--hero-py", pointerY.toFixed(3));
+      if (scrollP > 0.05) {
+        if (stage.dataset.scrolled !== "true") stage.dataset.scrolled = "true";
+      } else if (stage.dataset.scrolled) {
+        delete stage.dataset.scrolled;
+      }
     };
 
     const schedule = () => {
@@ -86,6 +91,7 @@ export function useHeroMotion(ref: HeroMotionRef) {
       stage.style.removeProperty("--hero-px");
       stage.style.removeProperty("--hero-py");
       stage.style.removeProperty("--hero-sy");
+      delete stage.dataset.scrolled;
     };
 
     const onScroll = () => {

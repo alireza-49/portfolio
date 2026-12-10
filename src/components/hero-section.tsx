@@ -9,6 +9,7 @@ import {
 } from "react";
 import Link from "next/link";
 import {
+  ArrowDown,
   Calculator,
   Coffee,
   Palette,
@@ -95,8 +96,8 @@ function createParticles(count: number): Particle[] {
 }
 
 /** The beat this element joins the press run (`--hero-at` in hero.css). */
-function heroAt(ms: number): CSSProperties {
-  return { "--hero-at": `${ms}ms` } as CSSProperties;
+function heroAt(ms: number, extra?: Record<string, string>): CSSProperties {
+  return { "--hero-at": `${ms}ms`, ...extra } as CSSProperties;
 }
 
 /**
@@ -105,9 +106,20 @@ function heroAt(ms: number): CSSProperties {
  * and the coral phrase is deliberately not one of these (its ink has to leave
  * the box when it splashes).
  */
-function HeroWord({ text, at }: { text: string; at: number }) {
+function HeroWord({
+  text,
+  at,
+  rot = 1.5,
+}: {
+  text: string;
+  at: number;
+  rot?: number;
+}) {
   return (
-    <span className='hero-word' style={heroAt(at)}>
+    <span
+      className='hero-word'
+      style={heroAt(at, { "--hero-word-rot": `${rot}deg` })}
+    >
       <span aria-hidden className='hero-word__ghost'>
         {text}
       </span>
@@ -120,6 +132,7 @@ function HeroWord({ text, at }: { text: string; at: number }) {
 
 export function HeroSection() {
   const [splashed, setSplashed] = useState(false);
+  const [tappedOnce, setTappedOnce] = useState(false);
   const [particles, setParticles] = useState<Particle[]>([]);
   const stageRef = useRef<HTMLElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
@@ -131,10 +144,9 @@ export function HeroSection() {
   const splatter = useCallback(() => {
     if (resetTimer.current) clearTimeout(resetTimer.current);
     setSplashed(true);
-    /* A phone gets fewer, unblended flakes: half the layers, none of the
-       compositing cost, the same gesture. */
+    /* A phone gets 12 crisp unblended flakes: light compositing cost, bold gesture. */
     const coarse = window.matchMedia("(hover: none)").matches;
-    setParticles(createParticles(coarse ? 10 : 20));
+    setParticles(createParticles(coarse ? 12 : 20));
   }, []);
 
   const reset = useCallback(() => {
@@ -156,6 +168,7 @@ export function HeroSection() {
 
   // Touch screens never fire mouseleave, so a tap has to clean up after itself.
   const tap = useCallback(() => {
+    setTappedOnce(true);
     splatter();
     if (window.matchMedia("(hover: none)").matches) reset();
   }, [splatter, reset]);
@@ -231,6 +244,7 @@ export function HeroSection() {
 
   return (
     <section
+      id='hero-section'
       ref={stageRef}
       className='hero-stage relative w-full overflow-hidden border-b-[2.5px] border-indigo-ink bg-paper px-4 pt-8 pb-12 sm:px-8 sm:pt-12 sm:pb-20 lg:px-12'
     >
@@ -247,8 +261,8 @@ export function HeroSection() {
               <span className='hero-mark hero-mark--c' />
             </span>
             <span className='hero-line'>
-              <HeroWord text='طراحی' at={200} />{" "}
-              <HeroWord text='وب' at={270} />{" "}
+              <HeroWord text='طراحی' at={200} rot={1.8} />{" "}
+              <HeroWord text='وب' at={270} rot={-1.8} />{" "}
               <span
                 className={`hero-ink-stamp ink-splash-wrapper group mx-1.5 inline-block max-sm:mx-0 max-sm:block max-sm:w-fit max-sm:whitespace-nowrap max-sm:text-[clamp(1rem,6.3vw,1.75rem)] px-0 py-0 align-baseline text-coral sm:px-3 sm:py-1 ${
                   splashed ? "splashed" : ""
@@ -347,13 +361,22 @@ export function HeroSection() {
                   سریع، سئو عالی و  قیمت منصفانه
                 </span>
 
+                {!tappedOnce && !splashed ? (
+                  <span
+                    aria-hidden
+                    className='hero-tap-hint pointer-events-none absolute -top-3.5 end-0 hidden items-center rounded-full border border-coral/60 bg-paper px-1.5 py-0.5 text-[0.5625rem] leading-none font-black text-coral shadow-craft-sm [@media(hover:none)]:inline-flex'
+                  >
+                    لمس کنید
+                  </span>
+                ) : null}
+
                 <span className='absolute inset-x-0 bottom-0 h-[0.1875rem] rounded-full bg-coral transition-opacity duration-200 group-[.splashed]:opacity-0' />
               </span>
             </span>
             <span className='hero-line hero-line--second'>
-              <HeroWord text='برای' at={330} />{" "}
-              <HeroWord text='کسب‌وکارهای' at={400} />{" "}
-              <HeroWord text='کوچک' at={470} />
+              <HeroWord text='برای' at={330} rot={1.6} />{" "}
+              <HeroWord text='کسب‌وکارهای' at={400} rot={-1.6} />{" "}
+              <HeroWord text='کوچک' at={470} rot={1.6} />
             </span>
           </h1>
 
@@ -384,9 +407,11 @@ export function HeroSection() {
             {HERO_PROMISES.map((promise, index) => (
               <Card
                 key={promise.title}
-                style={heroAt(570 + index * 80)}
+                style={heroAt(570 + index * 80, {
+                  "--hero-promise-rot": `${index % 2 === 0 ? -1.8 : 1.8}deg`,
+                })}
                 className={cn(
-                  "hero-promise relative flex flex-row items-center gap-3 rounded-sm border-[2px] border-indigo-ink bg-paper-light p-3 shadow-craft-inset",
+                  "hero-promise relative flex flex-row items-center gap-3 rounded-sm border-[2px] border-indigo-ink bg-paper-light p-3 shadow-craft-inset transition-transform active:scale-[0.96]",
                   promise.href &&
                     "transition-colors hover:border-teal-craft hover:bg-teal-craft/5",
                 )}
@@ -420,8 +445,12 @@ export function HeroSection() {
             <Link
               href='#contact-section'
               style={heroAt(700)}
-              className='hero-stamp craft-btn inline-flex h-auto w-full items-center justify-center gap-2 rounded-sm border-[2.5px] border-indigo-ink bg-coral px-6 py-3.5 text-base font-bold text-white shadow-craft-sm transition-colors hover:bg-coral-dark sm:w-auto'
+              className='hero-stamp craft-btn relative inline-flex h-auto w-full items-center justify-center gap-2 overflow-hidden rounded-sm border-[2.5px] border-indigo-ink bg-coral px-6 py-3.5 text-base font-bold text-white shadow-craft-sm transition-colors hover:bg-coral-dark sm:w-auto'
             >
+              <span
+                aria-hidden
+                className='hero-cta-sheen pointer-events-none absolute inset-y-0 w-1/2 bg-white/30'
+              />
               <span>رزرو مشاورهٔ رایگان</span>
               <Coffee className='size-5' />
             </Link>
@@ -435,12 +464,22 @@ export function HeroSection() {
             </Link>
           </div>
 
-          <p
-            className='hero-rise -mt-1 text-[0.8125rem] font-medium text-indigo-light'
-            style={heroAt(860)}
-          >
-            همان روز جواب می‌دهم، بدون پیش‌پرداخت.
-          </p>
+          <div className='flex items-center justify-between gap-3'>
+            <p
+              className='hero-rise -mt-1 text-[0.8125rem] font-medium text-indigo-light'
+              style={heroAt(860)}
+            >
+              همان روز جواب می‌دهم، بدون پیش‌پرداخت.
+            </p>
+            <a
+              href='#why-me-section'
+              aria-label='اسکرول به بخش بعدی'
+              className='hero-scroll-cue inline-flex items-center gap-1 rounded-full border-[1.5px] border-indigo-ink/30 bg-paper-dim px-2.5 py-1 text-[0.6875rem] font-black text-indigo-ink lg:hidden'
+            >
+              <span>بیشتر ببینید</span>
+              <ArrowDown className='size-3 text-coral' />
+            </a>
+          </div>
         </div>
 
         <div

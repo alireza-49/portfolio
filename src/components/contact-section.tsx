@@ -19,8 +19,18 @@ import {
   Phone,
   Send,
 } from "lucide-react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { cn } from "cn";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  ScrollCard,
+  ScrollPlate,
+  ScrollPop,
+  ScrollRule,
+  ScrollSection,
+  ScrollStamp,
+  TapInkBurst,
+} from "@/components/home-motion/scroll-primitives";
 import { PressChapter } from "@/components/press-chapter";
 import { PrintedHeading } from "@/components/printed-heading";
 import { Card } from "@/components/ui/card";
@@ -120,6 +130,7 @@ const STUDIO_BADGE_LABEL: Record<StudioThemeStatus | "delegated", string> = {
 
 export function ContactSection() {
   const router = useRouter();
+  const reduce = useReducedMotion();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -322,142 +333,159 @@ export function ContactSection() {
   };
 
   return (
-    <section
+    <ScrollSection
       id="contact-section"
-      className="press-sheet w-full scroll-mt-16 bg-paper px-4 py-12 sm:px-8 lg:px-12"
+      className="w-full scroll-mt-16 bg-paper px-4 py-12 sm:px-8 lg:px-12"
     >
       <PressChapter word="گفتگو" />
-      <span
-        aria-hidden
-        className="press-plate end-6 bottom-16 h-40 w-40 rotate-3 border-2 border-dashed border-teal-craft/25 bg-teal-craft/5"
-      />
+      <ScrollPlate className="end-4 bottom-12 h-28 w-28 rotate-3 border-2 border-dashed border-teal-craft/30 bg-teal-craft/5 sm:end-6 sm:bottom-16 sm:h-40 sm:w-40" />
       <div className="mx-auto flex max-w-7xl flex-col gap-10">
-        <div className="press-reg-host flex flex-col justify-between gap-4 border-b-[2px] border-indigo-ink pb-6 sm:flex-row sm:items-end">
-          <h2 className="text-[1.625rem] font-black text-indigo-ink sm:text-[2.125rem]">
+        <div className="press-reg-host flex flex-col justify-between gap-5 border-b-[2px] border-indigo-ink pb-6 sm:flex-row sm:items-end">
+          <h2 className="text-[1.625rem] leading-[1.45] font-black text-indigo-ink sm:text-[2.125rem]">
             <PrintedHeading text="شروع گفتگو و هماهنگی جلسه مشاوره رایگان" />
           </h2>
-          <div className="press-stamp riso-stamp self-start text-xs font-bold sm:self-auto">
-            پاسخگویی سریع در کمتر از ۲ ساعت
-          </div>
-          <span aria-hidden className="press-reg">
-            <span className="press-reg__band" />
-          </span>
+          <ScrollStamp rotate={-1.5} className="self-start sm:self-auto">
+            <div className="riso-stamp text-xs font-bold">
+              پاسخگویی سریع در کمتر از ۲ ساعت
+            </div>
+          </ScrollStamp>
+          <ScrollRule variant="reg" />
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="press-stagger flex flex-col gap-5 lg:col-span-5">
-            <p className="text-base leading-relaxed font-medium text-indigo-light">
-              ایده شما در چه مرحله‌ای است؟ فرقی نمی‌کند یک ایده خام روی کاغذ باشد
-              یا محصولی آماده راه‌اندازی؛ مستقیماً پیام دهید تا کم‌هزینه‌ترین و
-              سریع‌ترین مسیر فنی را رایگان با هم مرور کنیم.
-            </p>
+          <div className="flex flex-col gap-5 lg:col-span-5">
+            <ScrollPop>
+              <p className="text-base leading-relaxed font-medium text-indigo-light">
+                ایده شما در چه مرحله‌ای است؟ فرقی نمی‌کند یک ایده خام روی کاغذ باشد
+                یا محصولی آماده راه‌اندازی؛ مستقیماً پیام دهید تا کم‌هزینه‌ترین و
+                سریع‌ترین مسیر فنی را رایگان با هم مرور کنیم.
+              </p>
+            </ScrollPop>
 
-            <Button
-              type="button"
-              variant="outline"
-              onClick={scrollToEstimator}
-              className="craft-btn flex h-auto w-full items-center justify-center gap-2 rounded-sm border-[2.5px] border-indigo-ink bg-paper py-3 text-sm font-black text-indigo-ink hover:bg-indigo-ink hover:text-paper"
-            >
-              <Calculator className="size-4" />
-              <span>برآورد هزینه پروژه</span>
-            </Button>
+            <TapInkBurst>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={scrollToEstimator}
+                className="craft-btn flex h-auto w-full items-center justify-center gap-2 rounded-sm border-[2.5px] border-indigo-ink bg-paper py-3 text-sm font-black text-indigo-ink hover:bg-indigo-ink hover:text-paper"
+              >
+                <Calculator className="size-4" />
+                <span>برآورد هزینه پروژه</span>
+              </Button>
+            </TapInkBurst>
 
             <div className="flex flex-col gap-3">
-              <Link
-                href="https://t.me/phillweb"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Card className="craft-card flex flex-row items-center justify-between gap-0 rounded-sm bg-paper-light p-3.5">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-sm bg-indigo-ink text-paper">
-                      <Send className="size-5" />
-                    </span>
-                    <div className="flex flex-col text-right">
-                      <span className="text-sm font-bold text-indigo-ink">
-                        پیام مستقیم در تلگرام
-                      </span>
-                      <span className="text-[0.6875rem] text-indigo-light">
-                        پاسخگویی سریع روزانه
-                      </span>
-                    </div>
-                  </div>
-                  <span className="text-xs font-black text-coral">پیام دهید ←</span>
-                </Card>
-              </Link>
+              <ScrollCard variant="tilt-odd" interactive delay={0}>
+                <TapInkBurst>
+                  <Link
+                    href="https://t.me/phillweb"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Card className="craft-card flex flex-row items-center justify-between gap-0 rounded-sm bg-paper-light p-3.5">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-sm bg-indigo-ink text-paper">
+                          <Send className="size-5" />
+                        </span>
+                        <div className="flex flex-col text-right">
+                          <span className="text-sm font-bold text-indigo-ink">
+                            پیام مستقیم در تلگرام
+                          </span>
+                          <span className="text-[0.6875rem] text-indigo-light">
+                            پاسخگویی سریع روزانه
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-xs font-black text-coral">پیام دهید ←</span>
+                    </Card>
+                  </Link>
+                </TapInkBurst>
+              </ScrollCard>
 
-              <Link
-                href={EITAA_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Card className="craft-card flex flex-row items-center justify-between gap-0 rounded-sm bg-paper-light p-3.5">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-sm bg-mustard text-indigo-ink">
-                      <MessageCircle className="size-5" />
-                    </span>
-                    <div className="flex flex-col text-right">
-                      <span className="text-sm font-bold text-indigo-ink">
-                        پیام در ایتا
+              <ScrollCard variant="tilt-even" interactive delay={1}>
+                <TapInkBurst>
+                  <Link
+                    href={EITAA_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Card className="craft-card flex flex-row items-center justify-between gap-0 rounded-sm bg-paper-light p-3.5">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-sm bg-mustard text-indigo-ink">
+                          <MessageCircle className="size-5" />
+                        </span>
+                        <div className="flex flex-col text-right">
+                          <span className="text-sm font-bold text-indigo-ink">
+                            پیام در ایتا
+                          </span>
+                          <span
+                            className="font-mono text-[0.6875rem] text-indigo-light"
+                            dir="ltr"
+                          >
+                            @phillweb
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-xs font-black text-indigo-ink">
+                        پیام دهید ←
                       </span>
-                      <span
-                        className="font-mono text-[0.6875rem] text-indigo-light"
-                        dir="ltr"
-                      >
-                        @phillweb
-                      </span>
-                    </div>
-                  </div>
-                  <span className="text-xs font-black text-indigo-ink">
-                    پیام دهید ←
-                  </span>
-                </Card>
-              </Link>
+                    </Card>
+                  </Link>
+                </TapInkBurst>
+              </ScrollCard>
 
-              <Link href={`mailto:alirezafarasat@hotmail.com`}>
-                <Card className="craft-card flex flex-row items-center justify-between gap-0 rounded-sm bg-paper-light p-3.5">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-sm bg-coral text-white">
-                      <Mail className="size-5" />
-                    </span>
-                    <div className="flex flex-col text-right">
-                      <span className="text-sm font-bold text-indigo-ink">
-                        ارسال ایمیل مستقیم
+              <ScrollCard variant="tilt-odd" interactive delay={2}>
+                <TapInkBurst>
+                  <Link href={`mailto:alirezafarasat@hotmail.com`}>
+                    <Card className="craft-card flex flex-row items-center justify-between gap-0 rounded-sm bg-paper-light p-3.5">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-sm bg-coral text-white">
+                          <Mail className="size-5" />
+                        </span>
+                        <div className="flex flex-col text-right">
+                          <span className="text-sm font-bold text-indigo-ink">
+                            ارسال ایمیل مستقیم
+                          </span>
+                          <span className="font-mono text-[0.6875rem] text-indigo-light">
+                            alirezafarasat@hotmail.com
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-xs font-black text-indigo-ink">
+                        ارسال نامه ←
                       </span>
-                      <span className="font-mono text-[0.6875rem] text-indigo-light">
-                        alirezafarasat@hotmail.com
-                      </span>
-                    </div>
-                  </div>
-                  <span className="text-xs font-black text-indigo-ink">
-                    ارسال نامه ←
-                  </span>
-                </Card>
-              </Link>
+                    </Card>
+                  </Link>
+                </TapInkBurst>
+              </ScrollCard>
 
-              <Link href={PHONE_HREF}>
-                <Card className="craft-card flex flex-row items-center justify-between gap-0 rounded-sm bg-paper-light p-3.5">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-sm bg-teal-craft text-white">
-                      <Phone className="size-5" />
-                    </span>
-                    <div className="flex flex-col text-right">
-                      <span className="text-sm font-bold text-indigo-ink">
-                        تماس تلفنی مستقیم
+              <ScrollCard variant="tilt-even" interactive delay={3}>
+                <TapInkBurst>
+                  <Link href={PHONE_HREF}>
+                    <Card className="craft-card flex flex-row items-center justify-between gap-0 rounded-sm bg-paper-light p-3.5">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-sm bg-teal-craft text-white">
+                          <Phone className="size-5" />
+                        </span>
+                        <div className="flex flex-col text-right">
+                          <span className="text-sm font-bold text-indigo-ink">
+                            تماس تلفنی مستقیم
+                          </span>
+                          <span
+                            className="font-mono text-[0.6875rem] text-indigo-light"
+                            dir="ltr"
+                          >
+                            {toPersianDigits(PHONE_NUMBER)}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-xs font-black text-teal-craft">
+                        تماس بگیرید ←
                       </span>
-                      <span
-                        className="font-mono text-[0.6875rem] text-indigo-light"
-                        dir="ltr"
-                      >
-                        {toPersianDigits(PHONE_NUMBER)}
-                      </span>
-                    </div>
-                  </div>
-                  <span className="text-xs font-black text-teal-craft">
-                    تماس بگیرید ←
-                  </span>
-                </Card>
-              </Link>
+                    </Card>
+                  </Link>
+                </TapInkBurst>
+              </ScrollCard>
             </div>
 
             <div className="pt-2">
@@ -466,31 +494,33 @@ export function ContactSection() {
               </span>
               <div className="grid grid-cols-2 gap-2" dir="ltr">
                 {SOCIALS.map((social) => (
-                  <Link
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cn(
-                      buttonVariants({ variant: "outline", size: "sm" }),
-                      "h-auto rounded-sm border-[2px] border-indigo-ink bg-paper p-2 text-center font-mono text-xs font-bold text-indigo-ink hover:bg-indigo-ink hover:text-paper",
-                    )}
-                  >
-                    <span className="flex w-full flex-col items-center leading-tight">
-                      <span>{social.label}</span>
-                      <span className="text-[0.625rem] font-medium">
-                        {social.handle}
+                  <TapInkBurst key={social.label}>
+                    <Link
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={cn(
+                        buttonVariants({ variant: "outline", size: "sm" }),
+                        "h-auto w-full rounded-sm border-[2px] border-indigo-ink bg-paper p-2 text-center font-mono text-xs font-bold text-indigo-ink transition-transform active:scale-95 hover:bg-indigo-ink hover:text-paper",
+                      )}
+                    >
+                      <span className="flex w-full flex-col items-center leading-tight">
+                        <span>{social.label}</span>
+                        <span className="text-[0.625rem] font-medium">
+                          {social.handle}
+                        </span>
                       </span>
-                    </span>
-                  </Link>
+                    </Link>
+                  </TapInkBurst>
                 ))}
               </div>
             </div>
           </div>
 
-          <Card className="press-in press-in--sheet craft-card gap-0 rounded-sm bg-paper-light p-6 sm:p-8 lg:col-span-7">
-            <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-              <div className="press-stagger press-stagger--soft grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <ScrollCard variant="sheet" delay={1} className="lg:col-span-7">
+            <Card className="craft-card gap-0 rounded-sm bg-paper-light p-6 sm:p-8">
+              <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="form-name" className="text-[0.8125rem] font-bold text-indigo-ink">
                     نام و نام خانوادگی شما *
@@ -605,15 +635,16 @@ export function ContactSection() {
                       <span className="text-[0.625rem] font-bold text-indigo-light">
                         رنگ‌های پالت شما:
                       </span>
-                      {roleSwatches.map((item) => (
-                        <span
-                          key={item.label}
-                          role="img"
-                          title={`${item.label} — ${item.value}`}
-                          aria-label={`${item.label}: ${item.value}`}
-                          className="size-4 rounded-full border border-indigo-ink/40"
-                          style={{ backgroundColor: item.swatch }}
-                        />
+                      {roleSwatches.map((item, index) => (
+                        <ScrollPop key={item.label} as="span" delay={index}>
+                          <span
+                            role="img"
+                            title={`${item.label} — ${item.value}`}
+                            aria-label={`${item.label}: ${item.value}`}
+                            className="block size-4 rounded-full border border-indigo-ink/40"
+                            style={{ backgroundColor: item.swatch }}
+                          />
+                        </ScrollPop>
                       ))}
                       <span className="text-[0.625rem] font-black text-indigo-ink">
                         «{attachedPalette}»
@@ -675,34 +706,38 @@ export function ContactSection() {
                 {/* Mode choice, not navigation: the own-theme button only paints
                     its state; the small link below is the only path to /create. */}
                 <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <button
+                  <m.button
                     type="button"
                     onClick={() => setDelegateDesign(false)}
                     aria-pressed={!delegateDesign}
+                    whileTap={reduce ? undefined : { scale: 0.96 }}
+                    transition={{ type: "spring", stiffness: 480, damping: 26 }}
                     className={cn(
                       "flex items-center justify-center gap-1.5 rounded-sm border-[2px] border-indigo-ink px-2 py-2 text-[0.6875rem] font-black transition-colors",
                       delegateDesign
                         ? "bg-paper text-indigo-ink hover:bg-mustard/30"
-                        : "bg-indigo-ink text-paper",
+                        : "bg-indigo-ink text-paper shadow-craft-sm",
                     )}
                   >
                     <Check className="size-3.5" />
                     {studioConfig ? "خودم انتخاب کرده‌ام" : "خودم می‌سازم"}
-                  </button>
-                  <button
+                  </m.button>
+                  <m.button
                     type="button"
                     onClick={() => setDelegateDesign(true)}
                     aria-pressed={delegateDesign}
+                    whileTap={reduce ? undefined : { scale: 0.96 }}
+                    transition={{ type: "spring", stiffness: 480, damping: 26 }}
                     className={cn(
                       "flex items-center justify-center gap-1.5 rounded-sm border-[2px] border-indigo-ink px-2 py-2 text-[0.6875rem] font-black transition-colors",
                       delegateDesign
-                        ? "bg-teal-craft text-white"
+                        ? "bg-teal-craft text-white shadow-craft-sm"
                         : "bg-paper text-indigo-ink hover:bg-teal-light",
                     )}
                   >
                     <Check className="size-3.5" />
                     انتخاب ظاهر را به شما می‌سپارم
-                  </button>
+                  </m.button>
                 </div>
 
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -885,31 +920,49 @@ export function ContactSection() {
                 </div>
               )}
 
-              <Button
-                type="submit"
-                variant="default"
-                disabled={!canSubmit || sending || locked}
-                className="craft-btn flex h-auto w-full items-center justify-center gap-2 rounded-sm border-[2.5px] border-indigo-ink py-3.5 text-base font-black disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <span>
-                  {sending
-                    ? "در حال ارسال و ثبت در کارگاه…"
-                    : locked
-                      ? `ارسال بعدی تا ${formatLockCountdown(lockRemaining)}`
-                      : "ارسال پیام و هماهنگی گفتگوی رایگان"}
-                </span>
-                <Send className={sending ? "size-5 animate-pulse" : "size-5"} />
-              </Button>
-
-              {error ? (
-                <p
-                  role="alert"
-                  aria-live="assertive"
-                  className="rounded-sm border-[2px] border-coral bg-coral/10 p-3 text-center text-xs font-bold text-coral-dark"
+              <TapInkBurst disabled={!canSubmit || sending || locked}>
+                <Button
+                  type="submit"
+                  variant="default"
+                  disabled={!canSubmit || sending || locked}
+                  className="craft-btn flex h-auto w-full items-center justify-center gap-2 rounded-sm border-[2.5px] border-indigo-ink py-3.5 text-base font-black disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {error} اگر تکرار شد، مستقیم در تلگرام پیام دهید.
-                </p>
-              ) : null}
+                  <span>
+                    {sending
+                      ? "در حال ارسال و ثبت در کارگاه…"
+                      : locked
+                        ? `ارسال بعدی تا ${formatLockCountdown(lockRemaining)}`
+                        : "ارسال پیام و هماهنگی گفتگوی رایگان"}
+                  </span>
+                  <m.span
+                    className="inline-flex"
+                    animate={
+                      sending && !reduce
+                        ? { x: [-2, 3, -2], y: [-1, -4, -1] }
+                        : undefined
+                    }
+                    transition={{ duration: 0.6, repeat: 3 }}
+                  >
+                    <Send className="size-5" />
+                  </m.span>
+                </Button>
+              </TapInkBurst>
+
+              <AnimatePresence>
+                {error ? (
+                  <m.p
+                    role="alert"
+                    aria-live="assertive"
+                    initial={reduce ? false : { y: 8, scale: 0.96 }}
+                    animate={{ y: 0, scale: 1 }}
+                    exit={reduce ? undefined : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22 }}
+                    className="rounded-sm border-[2px] border-coral bg-coral/10 p-3 text-center text-xs font-bold text-coral-dark"
+                  >
+                    {error} اگر تکرار شد، مستقیم در تلگرام پیام دهید.
+                  </m.p>
+                ) : null}
+              </AnimatePresence>
 
               {!canSubmit ? (
                 <p className="text-center text-[0.6875rem] font-bold text-coral">
@@ -925,10 +978,11 @@ export function ContactSection() {
                   وضعیت در کنسول، صفحهٔ پیگیری خودکار باز می‌شود.
                 </p>
               ) : null}
-            </form>
-          </Card>
+              </form>
+            </Card>
+          </ScrollCard>
         </div>
       </div>
-    </section>
+    </ScrollSection>
   );
 }

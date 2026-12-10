@@ -1,18 +1,58 @@
-import { Fragment, type CSSProperties } from "react";
+"use client";
+
+import { Fragment, useRef } from "react";
+import {
+  m,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
+
+function KineticWord({
+  word,
+  index,
+  total,
+  progress,
+  reduce,
+}: {
+  word: string;
+  index: number;
+  total: number;
+  progress: MotionValue<number>;
+  reduce: boolean | null;
+}) {
+  const step = total > 1 ? 0.45 / total : 0;
+  const start = Math.min(0.55, index * step);
+  const end = Math.min(1, start + 0.52);
+  const tilt = index % 2 === 0 ? 3.2 : -3.2;
+
+  const y = useTransform(progress, [start, end], [14, 0]);
+  const rotate = useTransform(progress, [start, end], [tilt, 0]);
+  const scale = useTransform(progress, [start, end], [1.08, 1]);
+  const opacity = useTransform(progress, [start, end], [0.5, 1]);
+
+  return (
+    <m.span
+      aria-hidden
+      className="press-word inline-block"
+      style={
+        reduce
+          ? { y: 0, rotate: 0, scale: 1, opacity: 1 }
+          : { y, rotate, scale, opacity }
+      }
+    >
+      {word}
+    </m.span>
+  );
+}
 
 /**
- * A heading that prints word by word.
+ * A heading that prints word by word directly under the visitor's scroll.
  *
- * The sheet's motion is scrubbed by the scroll (`home-motion.css`), so the
- * stagger cannot live in a timer: each word carries its own `view()` timeline
- * and shifts its `animation-range` by `--wi`, which the stylesheet multiplies.
- * On an engine without scroll timelines the same spans are armed once by
- * `PressReveal` and land a beat apart with `animation-delay`.
- *
- * The words are `aria-hidden` and the sentence is repeated once in an `sr-only`
- * node: a screen reader should hear the heading, not eight fragments of it.
- * Splitting happens on the server, so the markup is identical on every render
- * and the prerendered heading is the finished heading.
+ * Keeps an `sr-only` copy of the full sentence for screen readers and SEO,
+ * and preserves literal spaces between words so line wrapping matches plain text.
  */
 export function PrintedHeading({
   text,
@@ -21,27 +61,32 @@ export function PrintedHeading({
   text: string;
   className?: string;
 }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const reduce = useReducedMotion();
   const words = text.split(/\s+/).filter(Boolean);
 
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 96%", "start 62%"],
+  });
+  const smooth = useSpring(scrollYProgress, {
+    stiffness: 170,
+    damping: 24,
+    mass: 0.4,
+  });
+
   return (
-    <span className={className}>
-      <span className='sr-only'>{text}</span>
+    <span ref={ref} className={className}>
+      <span className="sr-only">{text}</span>
       {words.map((word, index) => (
         <Fragment key={`${index}-${word}`}>
-          <span
-            aria-hidden
-            className='press-word'
-            style={
-              {
-                "--wi": index,
-                // Alternate the settle so a row of words reads as printed, not
-                // as one block moving: ±1.1deg, never enough to tilt a line.
-                "--press-word-rotate": `${index % 2 === 0 ? 1.1 : -1.1}deg`,
-              } as CSSProperties
-            }
-          >
-            {word}
-          </span>
+          <KineticWord
+            word={word}
+            index={index}
+            total={words.length}
+            progress={smooth}
+            reduce={reduce}
+          />
           {index < words.length - 1 ? " " : null}
         </Fragment>
       ))}

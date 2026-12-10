@@ -41,7 +41,7 @@ const PLAN = [
 const PLAN_DAYS = ["۱", "۲", "۳", "۴", "۵"] as const;
 
 const STACK = [
-  { name: "Next.js", version: "16.4" },
+  { name: "Next.js", version: "16.5" },
   { name: "React", version: "19.3" },
   { name: "TypeScript", version: "5" },
   { name: "Tailwind", version: "4" },
@@ -184,7 +184,11 @@ function Signature() {
       strokeLinecap='round'
       aria-hidden
     >
-      <path d='M2 11.5c4-7.5 5.5 2 8.5-3s3 4.5 6 1 4 2 6.5-1.5 3 4.5 7 1.5 4.5-3.5 7.5-.5 4 2.5 7 1' />
+      <path
+        className='hero-signature-path'
+        pathLength={1}
+        d='M2 11.5c4-7.5 5.5 2 8.5-3s3 4.5 6 1 4 2 6.5-1.5 3 4.5 7 1.5 4.5-3.5 7.5-.5 4 2.5 7 1'
+      />
       <path
         d='M3 14.5h30'
         strokeWidth={0.8}
@@ -219,7 +223,7 @@ function Barcode() {
 
 export function HeroSpecSheet() {
   return (
-    <Card className='hero-sheet-card group relative flex w-full max-w-sm flex-col gap-0 rounded-sm border-[2.5px] border-indigo-ink bg-paper-light py-0 shadow-[6px_6px_0_0_var(--color-mustard)] sm:max-w-md lg:max-w-[29rem]'>
+    <Card className='hero-sheet-card group relative flex w-full max-w-sm flex-col gap-0 rounded-sm border-[2.5px] border-indigo-ink bg-paper-light py-0 shadow-[6px_6px_0_0_var(--color-mustard)] transition-transform active:scale-[0.985] sm:max-w-md lg:max-w-[29rem]'>
       {/* crop marks — the sheet reads as printed on a bigger bed */}
       <span
         aria-hidden
@@ -344,8 +348,8 @@ export function HeroSpecSheet() {
         </div>
       </div>
 
-      {/* E — delivery plan: the one chart, on a readable scale */}
-      <div className='mt-3.5 hidden border-t border-indigo-ink/15 px-5 pt-3 sm:block sm:px-6'>
+      {/* E — delivery plan: visible on mobile and desktop so the animated bars print everywhere */}
+      <div className='mt-3 border-t border-indigo-ink/15 px-4 pt-2.5 sm:mt-3.5 sm:px-6 sm:pt-3'>
         <div className='flex items-center justify-between gap-3'>
           <h4 className='text-[0.6875rem] font-black text-indigo-ink'>
             برنامهٔ تحویل
@@ -430,8 +434,8 @@ export function HeroSpecSheet() {
         ))}
       </div>
 
-      {/* G — title block: barcode and signature, the printed edge */}
-      <footer className='dot-grid mt-auto hidden items-end justify-between gap-3 border-t-[2.5px] border-indigo-ink bg-paper-dim px-5 py-2.5 sm:flex sm:px-6'>
+      {/* G — title block: barcode and signature, visible on mobile and desktop */}
+      <footer className='dot-grid mt-auto flex items-end justify-between gap-3 border-t-[2.5px] border-indigo-ink bg-paper-dim px-4 py-2 sm:px-6 sm:py-2.5'>
         <Barcode />
         <span className='flex items-end gap-2'>
           <span className='text-[0.53125rem] font-medium text-indigo-light'>امضا</span>

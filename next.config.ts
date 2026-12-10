@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   // Rich posts carry tables, demo payloads and notebooks; the default 1 MB
   // Server Action limit would reject a legitimate save.
   experimental: {
+    agentUpgrade: "security",
     serverActions: {
       bodySizeLimit: "4mb",
     },

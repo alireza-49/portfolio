@@ -10,6 +10,16 @@ import {
 } from "lucide-react";
 import { cn } from "cn";
 import { Card } from "@/components/ui/card";
+import {
+  ScrollCard,
+  ScrollDrift,
+  ScrollPlate,
+  ScrollPop,
+  ScrollRule,
+  ScrollSection,
+  ScrollStamp,
+  TapInkBurst,
+} from "@/components/home-motion/scroll-primitives";
 import { PressChapter } from "@/components/press-chapter";
 import { PrintedHeading } from "@/components/printed-heading";
 
@@ -58,70 +68,80 @@ const REASONS = [
 
 export function WhyMeSection() {
   return (
-    <section
+    <ScrollSection
       id='why-me-section'
-      className='press-sheet w-full scroll-mt-16 border-b-[2.5px] border-indigo-ink bg-paper-dim px-4 py-12 sm:px-8 lg:px-12'
+      className='w-full scroll-mt-16 border-b-[2.5px] border-indigo-ink bg-paper-dim px-4 py-12 sm:px-8 lg:px-12'
     >
       <PressChapter word='چرا' />
-      <span
-        aria-hidden
-        className='press-plate end-8 top-6 h-28 w-28 rounded-full border-2 border-dashed border-coral/30 bg-coral/5'
-      />
+      <ScrollPlate className='end-4 top-4 h-24 w-24 rounded-full border-2 border-dashed border-coral/35 bg-coral/5 sm:end-8 sm:top-6 sm:h-28 sm:w-28' />
       <div className='mx-auto flex max-w-7xl flex-col gap-10'>
-        <div className='press-reg-host flex flex-col justify-between gap-4 border-b-[2px] border-indigo-ink pb-6 md:flex-row md:items-end'>
-          <h2 className='text-[1.625rem] font-black text-indigo-ink sm:text-[2.125rem]'>
+        <div className='press-reg-host flex flex-col justify-between gap-5 border-b-[2px] border-indigo-ink pb-6 md:flex-row md:items-end'>
+          <h2 className='text-[1.625rem] leading-[1.45] font-black text-indigo-ink sm:text-[2.125rem]'>
             <PrintedHeading text='چرا کار با یک سازنده مستقل بهتر و کم هزینه تر است؟' />
           </h2>
-          <div className='press-stamp riso-stamp-mustard self-start text-xs font-bold md:self-auto p-1 rounded-4xl'>
-            بدون بوروکراسی شرکتی، مستقیم با خود سازنده
-          </div>
-          <span aria-hidden className='press-reg'>
-            <span className='press-reg__band' />
-          </span>
+          <ScrollStamp className='self-start md:self-auto'>
+            <div className='riso-stamp-mustard rounded-4xl p-1 text-xs font-bold'>
+              بدون بوروکراسی شرکتی، مستقیم با خود سازنده
+            </div>
+          </ScrollStamp>
+          <ScrollRule variant='reg' />
         </div>
 
-        <div className='press-stagger grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4'>
-          {REASONS.map((reason) => (
-            <Card
+        <div className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4'>
+          {REASONS.map((reason, index) => (
+            <ScrollCard
               key={reason.title}
-              className='press-tilt craft-card relative flex flex-col justify-between gap-0 overflow-hidden rounded-sm bg-paper-light p-6'
+              variant={index % 2 === 0 ? "tilt-odd" : "tilt-even"}
+              interactive
+              delay={index}
+              className='h-full'
             >
-              <div
-                aria-hidden
-                className={cn(
-                  "press-drift absolute -top-6 -left-6 h-16 w-16 rounded-full",
-                  reason.blob,
-                )}
-              />
-              <div>
-                <div
-                  className={cn(
-                    "press-stamp mb-4 flex h-12 w-12 items-center justify-center rounded-sm border-[2px] border-indigo-ink",
-                    reason.iconBox,
-                  )}
-                >
-                  <reason.icon className='size-[1.625rem]' />
-                </div>
-                <h3 className='press-in press-late pb-2 text-[1.1875rem] font-extrabold text-indigo-ink'>
-                  {reason.title}
-                </h3>
-                <p className='press-in press-later text-sm leading-relaxed text-indigo-light'>
-                  {reason.body}
-                </p>
-              </div>
-              <div
-                className={cn(
-                  "press-card-foot mt-5 flex items-center justify-between border-t-2 border-dashed border-indigo-ink/20 pt-3 text-xs font-bold",
-                  reason.footerTone,
-                )}
-              >
-                <span>{reason.footer}</span>
-                <reason.footerIcon className='size-4' />
-              </div>
-            </Card>
+              <TapInkBurst className='h-full'>
+                <Card className='craft-card relative flex h-full flex-col justify-between gap-0 overflow-hidden rounded-sm bg-paper-light p-6'>
+                  <ScrollDrift
+                    y={[-16, 20]}
+                    scale={[0.85, 1.18]}
+                    className='pointer-events-none absolute -top-6 -left-6'
+                  >
+                    <div
+                      aria-hidden
+                      className={cn("h-16 w-16 rounded-full", reason.blob)}
+                    />
+                  </ScrollDrift>
+                  <div>
+                    <ScrollStamp rotate={index % 2 === 0 ? -4 : 4}>
+                      <div
+                        className={cn(
+                          "mb-4 flex h-12 w-12 items-center justify-center rounded-sm border-[2px] border-indigo-ink",
+                          reason.iconBox,
+                        )}
+                      >
+                        <reason.icon className='size-[1.625rem]' />
+                      </div>
+                    </ScrollStamp>
+                    <h3 className='pb-2 text-[1.1875rem] font-extrabold text-indigo-ink'>
+                      {reason.title}
+                    </h3>
+                    <p className='text-sm leading-relaxed text-indigo-light'>
+                      {reason.body}
+                    </p>
+                  </div>
+                  <ScrollPop
+                    delay={index + 1}
+                    className={cn(
+                      "mt-5 flex items-center justify-between border-t-2 border-dashed border-indigo-ink/20 pt-3 text-xs font-bold",
+                      reason.footerTone,
+                    )}
+                  >
+                    <span>{reason.footer}</span>
+                    <reason.footerIcon className='size-4' />
+                  </ScrollPop>
+                </Card>
+              </TapInkBurst>
+            </ScrollCard>
           ))}
         </div>
       </div>
-    </section>
+    </ScrollSection>
   );
 }

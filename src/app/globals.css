@@ -263,9 +263,17 @@
     transform 0.2s var(--ease-craft),
     box-shadow 0.2s var(--ease-craft),
     border-color 0.2s var(--ease-craft);
-  &:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 0 var(--color-coral);
+  @media (hover: hover) {
+    &:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 0 var(--color-coral);
+    }
+  }
+  @media (hover: none) {
+    &:active {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 2px 2px 0 0 var(--color-coral);
+    }
   }
 }
 
@@ -273,13 +281,16 @@
 @utility craft-btn {
   border: 2.5px solid var(--color-indigo-ink);
   box-shadow: 3.5px 3.5px 0 0 var(--color-indigo-ink);
+  touch-action: manipulation;
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
     background-color 0.18s ease;
-  &:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 5.5px 5.5px 0 0 var(--color-indigo-ink);
+  @media (hover: hover) {
+    &:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5.5px 5.5px 0 0 var(--color-indigo-ink);
+    }
   }
   &:active {
     transform: translate(2px, 2px);

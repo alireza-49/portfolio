@@ -102,7 +102,7 @@
   height: 24rem;
   --hero-px-strength: 18px;
   --hero-py-strength: 12px;
-  --hero-sy-strength: 14px;
+  --hero-sy-strength: 36px;
 }
 
 .hero-bloom--mustard > span {
@@ -121,7 +121,7 @@
   height: 26rem;
   --hero-px-strength: -16px;
   --hero-py-strength: -10px;
-  --hero-sy-strength: -22px;
+  --hero-sy-strength: -48px;
 }
 
 .hero-bloom--coral > span {
@@ -140,7 +140,7 @@
   height: 19rem;
   --hero-px-strength: 22px;
   --hero-py-strength: -14px;
-  --hero-sy-strength: 6px;
+  --hero-sy-strength: 28px;
 }
 
 .hero-bloom--teal > span {
@@ -159,13 +159,14 @@
   position: absolute;
   opacity: var(--hero-blot-rest, 0.15);
   transform: translate3d(
-    calc(var(--hero-px) * var(--hero-px-strength, 10px)),
-    calc(
-      (var(--hero-py) * var(--hero-py-strength, 8px)) +
-        (var(--hero-sy) * var(--hero-sy-strength, 12px))
-    ),
-    0
-  );
+      calc(var(--hero-px) * var(--hero-px-strength, 10px)),
+      calc(
+        (var(--hero-py) * var(--hero-py-strength, 8px)) +
+          (var(--hero-sy) * var(--hero-sy-strength, 12px))
+      ),
+      0
+    )
+    rotate(calc(var(--hero-sy) * var(--hero-rot-strength, 10deg)));
   transition: transform 0.22s var(--ease-craft);
 }
 
@@ -200,7 +201,8 @@
   --hero-blot-ink: var(--color-mustard);
   --hero-px-strength: 18px;
   --hero-py-strength: 12px;
-  --hero-sy-strength: 24px;
+  --hero-sy-strength: 52px;
+  --hero-rot-strength: 12deg;
 }
 
 .hero-blot--b {
@@ -211,7 +213,8 @@
   --hero-blot-ink: var(--color-teal-craft);
   --hero-px-strength: -12px;
   --hero-py-strength: 10px;
-  --hero-sy-strength: -14px;
+  --hero-sy-strength: -42px;
+  --hero-rot-strength: -10deg;
   --hero-blot-rest: 0.13;
 }
 
@@ -223,7 +226,8 @@
   --hero-blot-ink: var(--color-coral);
   --hero-px-strength: 24px;
   --hero-py-strength: -8px;
-  --hero-sy-strength: 28px;
+  --hero-sy-strength: 64px;
+  --hero-rot-strength: 14deg;
   --hero-blot-rest: 0.11;
 }
 
@@ -304,18 +308,20 @@
 
 .hero-copy {
   transform: translate3d(
-    calc(var(--hero-px) * 5px),
-    calc(var(--hero-sy) * -18px),
-    0
-  );
+      calc(var(--hero-px) * 5px),
+      calc(var(--hero-sy) * -44px),
+      0
+    )
+    scale(calc(1 - var(--hero-sy) * 0.035));
 }
 
 .hero-sheet-drift {
   transform: translate3d(
-    calc(var(--hero-px) * -9px),
-    calc(var(--hero-sy) * -40px),
-    0
-  );
+      calc(var(--hero-px) * -9px),
+      calc(var(--hero-sy) * -64px),
+      0
+    )
+    rotate(calc(var(--hero-sy) * -2deg));
 }
 
 .hero-headline {
@@ -486,7 +492,25 @@
   }
 
   .hero-promise {
-    animation: hero-print-rise 0.72s var(--ease-craft) var(--hero-at, 0ms) both;
+    animation: hero-print-promise 0.72s var(--ease-stamp) var(--hero-at, 0ms) both;
+  }
+
+  .hero-cta-sheen {
+    animation: hero-cta-sheen 1.1s var(--ease-craft) 1.15s 1 both;
+  }
+
+  .hero-signature-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: hero-signature-draw 0.95s var(--ease-craft) 0.85s both;
+  }
+
+  .hero-scroll-cue {
+    animation: hero-cue-bob 1.4s var(--ease-craft) 1.3s 3 both;
+  }
+
+  .hero-tap-hint {
+    animation: hero-tap-pulse 1.6s var(--ease-craft) 1.4s 3 both;
   }
 
   .hero-stamp {
@@ -550,16 +574,69 @@
 
 @keyframes hero-print-ink {
   from {
-    opacity: 0.92;
-    translate: 0 0.16em;
-    scale: 1.012;
+    opacity: 0.88;
+    translate: 0 0.38em;
+    scale: 1.05;
+    rotate: var(--hero-word-rot, 1.5deg);
   }
 }
 
 @keyframes hero-print-ghost {
   from {
     opacity: 0.22;
-    translate: 11px -7px;
+    translate: 16px -9px;
+  }
+}
+
+@keyframes hero-print-promise {
+  from {
+    opacity: 0.72;
+    translate: 0 1.25rem;
+    scale: 0.88;
+    rotate: var(--hero-promise-rot, -1.5deg);
+  }
+}
+
+@keyframes hero-cta-sheen {
+  0% {
+    opacity: 0;
+    transform: translate3d(120%, 0, 0) skewX(-18deg);
+  }
+  20% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-140%, 0, 0) skewX(-18deg);
+  }
+}
+
+@keyframes hero-signature-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hero-cue-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+@keyframes hero-tap-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
   }
 }
 
@@ -688,6 +765,27 @@
   }
 }
 
+.hero-scroll-cue {
+  transition:
+    opacity 0.28s var(--ease-craft),
+    transform 0.28s var(--ease-craft);
+}
+
+.hero-stage[data-scrolled="true"] .hero-scroll-cue {
+  opacity: 0;
+  transform: translate3d(0, 0.5rem, 0);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cta-sheen,
+  .hero-signature-path,
+  .hero-scroll-cue,
+  .hero-tap-hint {
+    animation: none !important;
+  }
+}
+
 /* ------------------------------------------------------------------ mobile */
 
 /* On a phone the spec sheet sits well below the fold, so its print run would
@@ -703,6 +801,7 @@
   .hero-vital,
   .hero-plan-bar,
   .hero-barcode-bar,
+  .hero-signature-path,
   .hero-sheet-stamp {
     animation-play-state: paused;
   }
@@ -713,6 +812,7 @@
   .hero-sheet-drift[data-print="in"] .hero-vital,
   .hero-sheet-drift[data-print="in"] .hero-plan-bar,
   .hero-sheet-drift[data-print="in"] .hero-barcode-bar,
+  .hero-sheet-drift[data-print="in"] .hero-signature-path,
   .hero-sheet-drift[data-print="in"] .hero-sheet-stamp {
     animation-play-state: running;
   }
