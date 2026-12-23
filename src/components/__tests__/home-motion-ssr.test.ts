@@ -53,6 +53,8 @@ describe("home-motion SSR and touch primitives", () => {
     expect(html).toContain("طراحی وب دست‌ساز");
     expect(html).toContain("محتوای قابل خواندن برای سئو");
     expect(html).toContain("sr-only");
+    // A missed viewport callback must leave the full-size, printed layout.
+    expect(html).not.toMatch(/opacity: *0[.]|transform: *(translate|rotate|scale)/);
     expect(html).not.toMatch(/opacity:\s*0(?:[;"]|$)/);
   });
 

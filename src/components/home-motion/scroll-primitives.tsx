@@ -256,17 +256,21 @@ export function ScrollCard({
     <m.div
       ref={ref}
       className={cn("press-card", className)}
-initial={reduce ? false : { x: xFrom, y: yFrom, rotate: rotateFrom, scale: scaleFrom, opacity: 0.86 }}
+      initial={false}
       animate={
-        inView || reduce
+        inView && !reduce
           ? {
-              ...REST_CARD_STYLE,
-              transition: reduce ? { duration: 0 } : {
+              x: [xFrom, 0],
+              y: [yFrom, 0],
+              rotate: [rotateFrom, 0],
+              scale: [scaleFrom, 1],
+              opacity: [0.86, 1],
+              transition: {
                 ...CARD_SPRING,
                 delay: Math.min(0.08, delay * 0.06),
               },
             }
-          : undefined
+          : REST_CARD_STYLE
       }
       whileTap={
         interactive && !reduce

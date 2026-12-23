@@ -7,24 +7,7 @@ type HeroMotionRef = RefObject<HTMLElement | null>;
 const clampUnit = (value: number) => Math.min(1, Math.max(-1, value));
 const clampProgress = (value: number) => Math.min(1, Math.max(0, value));
 
-/**
- * Scroll drift and pointer depth for the hero — one driver, both devices.
- *
- * This used to bail out on coarse pointers, which is why a phone got a static
- * hero: the one thing that made the sheet feel printed only ever ran for a
- * mouse. Now the scroll pass runs everywhere (it is one custom property on one
- * element, coalesced into a single frame) and the pointer pass adds the depth a
- * mouse can feel.
- *
- * The whole layer movement is a CSS transform reading `--hero-*`, so React never
- * re-renders. Nothing here touches layout in a scroll handler: the hero's top and
- * height are cached on load and on resize, so a scroll frame is one cheap
- * property read (`scrollY`) and at most three writes — and it stops entirely
- * once the hero has left the viewport.
- *
- * Reduced motion drops every property back to rest, and the pointer pass only
- * exists on a hover-capable fine pointer.
- */
+/** Cache geometry and layer references outside the scroll and pointer handlers. */
 export function useHeroMotion(ref: HeroMotionRef) {
   useEffect(() => {
     const stage = ref.current;
@@ -50,14 +33,17 @@ export function useHeroMotion(ref: HeroMotionRef) {
       height = rect.height || 1;
     };
 
+    const accents = Array.from(stage.querySelectorAll<HTMLElement>(".hero-bloom, .hero-blot"));
+    const layers = accents.concat(Array.from(
+      stage.querySelectorAll<HTMLElement>(".hero-grid, .hero-copy, .hero-sheet-drift"),
+    ));
     const write = (name: string, value: string) => {
-      if (stage.style.getPropertyValue(name) !== value) {
-        stage.style.setProperty(name, value);
+      const targets = name === "--hero-sy" ? layers : accents;
+      for (const { style } of targets) {
+        if (style.getPropertyValue(name) !== value) style.setProperty(name, value);
       }
     };
 
-    /* One flush per frame for both inputs, and only the properties that
-       actually changed are written. */
     const flush = () => {
       frame = 0;
       write("--hero-sy", scrollP.toFixed(3));
@@ -88,9 +74,9 @@ export function useHeroMotion(ref: HeroMotionRef) {
       pointerX = 0;
       pointerY = 0;
       scrollP = 0;
-      stage.style.removeProperty("--hero-px");
-      stage.style.removeProperty("--hero-py");
-      stage.style.removeProperty("--hero-sy");
+      write("--hero-px", "");
+      write("--hero-py", "");
+      write("--hero-sy", "");
       delete stage.dataset.scrolled;
     };
 
@@ -113,9 +99,8 @@ export function useHeroMotion(ref: HeroMotionRef) {
       if (!fine.matches) return;
       pointerX = 0;
       pointerY = 0;
-      stop();
-      stage.style.removeProperty("--hero-px");
-      stage.style.removeProperty("--hero-py");
+      write("--hero-px", "");
+      write("--hero-py", "");
     };
 
     const onResize = () => {
@@ -178,9 +163,9 @@ export function useHeroMotion(ref: HeroMotionRef) {
       window.removeEventListener("resize", onResize);
       reduced.removeEventListener("change", sync);
       fine.removeEventListener("change", sync);
-      stage.style.removeProperty("--hero-px");
-      stage.style.removeProperty("--hero-py");
-      stage.style.removeProperty("--hero-sy");
+      write("--hero-px", "");
+      write("--hero-py", "");
+      write("--hero-sy", "");
     };
   }, [ref]);
 }

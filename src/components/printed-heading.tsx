@@ -25,8 +25,12 @@ function KineticWord({
     <m.span
       aria-hidden
       className="press-word inline-block"
-initial={reduce ? false : { y: 14, rotate: tilt, scale: 1.08, opacity: 0.5 }}
-      animate={inView || reduce ? WORD_REST : undefined}
+      initial={false}
+      animate={
+        inView && !reduce
+          ? { y: [14, 0], rotate: [tilt, 0], scale: [1.08, 1], opacity: [0.5, 1] }
+          : WORD_REST
+      }
       transition={{
         duration: reduce ? 0 : 0.5,
         delay: reduce ? 0 : Math.min(0.32, index * 0.035),
@@ -43,9 +47,7 @@ initial={reduce ? false : { y: 14, rotate: tilt, scale: 1.08, opacity: 0.5 }}
  *
  * The stagger runs on time (`useInView({ once: true })` + `animate`), so the
  * sentence always finishes even when the visitor stops scrolling. `animate`
- * always resolves to the rest state, so a word can never stay half printed. Words never
- * start invisible (the first frame stays at half opacity), so the SSR markup is
- * readable for SEO and no-JS.
+ * starts at rest. Only a triggered entrance applies the temporary tilt and fade.
  *
  * Keeps an `sr-only` copy of the full sentence for screen readers and SEO,
  * and preserves literal spaces between words so line wrapping matches plain text.
