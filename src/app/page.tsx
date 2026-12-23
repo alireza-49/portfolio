@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { Suspense } from "react";
 import "./hero.css";
 import "./home-motion.css";
 import { ContactSection } from "@/components/contact-section";
@@ -14,10 +15,12 @@ import { getEstimatorConfig } from "@/lib/content";
 /** The estimator is editable in the console, so the page reads it per request. */
 export const instant = false;
 
-export default async function Home() {
+async function LiveEstimator() {
   await connection();
-  const estimator = await getEstimatorConfig();
+  return <EstimatorSection config={await getEstimatorConfig()} />;
+}
 
+export default function Home() {
   return (
     <HomeMotionProvider>
       <SiteHeader />
@@ -25,7 +28,18 @@ export default async function Home() {
         <HeroSection />
         <WhyMeSection />
         <ProjectsSection />
-        <EstimatorSection config={estimator} />
+        {/* Keep the navigation target stable while the database wakes up. */}
+        <div id="estimator-section" className="scroll-mt-16 empty:hidden">
+          <Suspense
+            fallback={
+              <div role="status" className="min-h-[53rem] bg-paper-dim px-4 py-12 text-center font-bold text-indigo-ink">
+                در حال دریافت اطلاعات برآورد هزینه…
+              </div>
+            }
+          >
+            <LiveEstimator />
+          </Suspense>
+        </div>
         <ContactSection />
       </main>
       <SiteFooter />

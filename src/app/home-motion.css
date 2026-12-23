@@ -307,3 +307,14 @@
     animation: none !important;
   }
 }
+
+/* Keep server-rendered entrances at rest even before hydration. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .press-card,
+  .press-word,
+  .press-rule,
+  .press-gauge__fill {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

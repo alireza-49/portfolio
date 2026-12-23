@@ -3,13 +3,11 @@
 import { useEffect, useRef } from "react";
 
 type CustomCursorProps = {
-  /** Hide the OS cursor with a global `cursor: none` stylesheet. */
-  hideNativeCursor?: boolean;
   /** Emit the sprinkle particles while the pointer is moving. */
   sprinkles?: boolean;
 };
 
-const MAX_PARTICLES = 90;
+const MAX_PARTICLES = 36;
 
 /** Cold accents pulled from the design system. */
 const PARTICLE_COLORS = ["#e76f51", "#2a9d8f", "#e9c46a", "#2b2d42", "#264653"];
@@ -18,17 +16,11 @@ const PARTICLE_COLORS = ["#e76f51", "#2a9d8f", "#e9c46a", "#2b2d42", "#264653"];
 const MAX_SPEED = 3; // px per ms at which the ring is fully stretched
 const EMIT_THRESHOLD = 0.05; // normalized speed below which nothing is emitted
 const RING_SIZE = 34;
-const DOT_SIZE = 7;
 const DOT_COLOR = "#e76f51"; // --color-coral
 /** Resting ring ink. */
 const RING_INK = "#2b2d42";
 
-/**
- * Hover feedback: over anything clickable (or anything that reacts to hover)
- * the trailing ring collapses and the dot swells, both landing on one rounded
- * coral square. Its size sits between the resting dot and the resting ring, so
- * neither shape has to jump.
- */
+/** The ring becomes a coral square over interactive targets. */
 const HOVER_SIZE = 22;
 const HOVER_RADIUS = "5px";
 const HOVER_FILL = DOT_COLOR;
@@ -79,21 +71,6 @@ const STRETCH_SQUASH = 0.45;
 const REST_DISTANCE = 0.25; // px between the ring and the pointer
 const REST_STRETCH = 0.004;
 
-/**
- * Hiding the OS cursor is global (`cursor: none`) on purpose: it keeps every
- * child selector in the app out of the way, so components can use arbitrary
- * cursor utilities without fighting the overlay. Text fields opt back in
- * below, otherwise inserting a caret becomes guesswork.
- */
-const NATIVE_CURSOR_CSS = `
-  html, body, *, *::before, *::after { cursor: none !important; }
-  html input,
-  html textarea,
-  html select,
-  html [contenteditable='true'],
-  html [contenteditable=''] { cursor: text !important; }
-`;
-
 type Particle = {
   x: number;
   y: number;
@@ -124,19 +101,16 @@ type Rect = { x0: number; y0: number; x1: number; y1: number };
  * whole screen.
  */
 export function CustomCursor({
-  hideNativeCursor = true,
   sprinkles = true,
 }: CustomCursorProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const dotRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const shadowRef = useRef<ShadowRoot | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
-    const dot = dotRef.current;
     const ring = ringRef.current;
-    if (!container || !dot || !ring) return;
+    if (!container || !ring) return;
 
     /* A hybrid laptop reports `hover: hover` while a phone never does, so this
        one query keeps the overlay off every touch screen and still shows it on
@@ -144,8 +118,8 @@ export function CustomCursor({
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    let enabled = finePointer.matches;
-    let still = reducedMotion.matches;
+    let enabled = finePointer.matches && !reducedMotion.matches;
+
 
     container.style.display = enabled ? "" : "none";
 
@@ -170,7 +144,7 @@ export function CustomCursor({
      * it keeps animating even after the frame loop parks.
      */
     const applyHover = (next: boolean) => {
-      if (!dot || !ring || next === hovered) return;
+      if (!ring || next === hovered) return;
       hovered = next;
 
       // Ring: 34px circle -> 22px rounded square, same coral as the dot, so the
@@ -181,13 +155,6 @@ export function CustomCursor({
       ring.style.backgroundColor = next ? HOVER_FILL : "transparent";
       ring.style.borderColor = next ? HOVER_FILL : RING_INK;
       ring.style.boxShadow = next ? `0 0 0 3px ${HOVER_HALO}` : "none";
-
-      // Dot: 7px coral dot -> the same 22px rounded square, so it grows into
-      // the ring's new footprint and takes over the shape.
-      dot.style.width = `${next ? HOVER_SIZE : DOT_SIZE}px`;
-      dot.style.height = `${next ? HOVER_SIZE : DOT_SIZE}px`;
-      dot.style.borderRadius = next ? HOVER_RADIUS : "50%";
-      dot.style.backgroundColor = next ? HOVER_FILL : DOT_COLOR;
     };
 
     // ---- canvas (created on the first real pointer move) ------------------
@@ -200,7 +167,7 @@ export function CustomCursor({
 
     const resizeCanvas = () => {
       if (!canvas || !ctx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.floor(width * dpr);
@@ -221,7 +188,7 @@ export function CustomCursor({
        * visible `<canvas>` — this decorative overlay made it take that path, and
        * the resulting crop of the canvas blanketed the rebuild, leaving only the
        * header. Document-wide scans for page media now miss it; the slot keeps
-       * the ring and dot (React's children) painted above the trail.
+       * the ring painted above the trail.
        */
       if (!shadowRef.current) {
         shadowRef.current = container.attachShadow({ mode: "closed" });
@@ -277,7 +244,7 @@ export function CustomCursor({
           vy: Math.sin(spread) * push - dirY * back,
           size: 2 + Math.random() * 3.6,
           life: 0,
-          maxLife: 700 + Math.random() * 900,
+          maxLife: 350 + Math.random() * 450,
           color: pickColor(),
           square: Math.random() > 0.55,
           rot: Math.random() * Math.PI,
@@ -293,28 +260,26 @@ export function CustomCursor({
 
     /** Paint one frame; returns true while there is still something to move. */
     const paint = (now: number): boolean => {
-      const dt = Math.min(now - lastFrame, 48);
+      const dt = Math.max(0, Math.min(now - lastFrame, 48));
       lastFrame = now;
       const step = dt / 16.667;
 
       // let the velocity bleed off when the pointer stops moving
       speed *= Math.exp(-dt / 110);
 
-      // Ring easing toward the pointer. Over a hover target it is pinned
-      // outright: the dot has already grown into the same square, so any lag
-      // would show a second, offset square shadowing the pointer.
+      // Keep the hover square centered on the browser cursor.
       if (hovered) {
         ringPos.x = pointer.x;
         ringPos.y = pointer.y;
       } else {
-        const follow = 1 - Math.pow(1 - 0.3, step);
+        const follow = 1 - Math.pow(1 - 0.55, step);
         ringPos.x += (pointer.x - ringPos.x) * follow;
         ringPos.y += (pointer.y - ringPos.y) * follow;
       }
 
       // stretch easing — a hovered pointer keeps one square shape
       const targetStretch =
-        still || hovered ? 0 : Math.min(speed / MAX_SPEED, 1);
+        hovered ? 0 : Math.min(speed / MAX_SPEED, 1);
       stretch += (targetStretch - stretch) * (1 - Math.pow(1 - 0.22, step));
 
       // angle easing along the shortest path
@@ -346,10 +311,10 @@ export function CustomCursor({
         `translate3d(${ringPos.x}px, ${ringPos.y}px, 0) translate(-50%, -50%) ` +
         `matrix(${m11}, ${cross}, ${cross}, ${m22}, 0, 0)`;
 
-      // emission
-      if (sprinkles && !still && hasPointer) {
+      // Allocate the canvas only when the pointer is moving fast enough to draw.
+      if (sprinkles && hasPointer) {
         const intensity = Math.min(speed / MAX_SPEED, 1);
-        if (intensity > EMIT_THRESHOLD) {
+        if (intensity > EMIT_THRESHOLD && ensureCanvas()) {
           emitAccumulator += (0.25 + intensity * 3.2) * step;
           const count = Math.floor(emitAccumulator);
           if (count > 0) {
@@ -467,28 +432,6 @@ export function CustomCursor({
       clearDirty();
     };
 
-    /**
-     * Hiding the OS cursor is a fine-pointer privilege, so the sheet is added
-     * and removed with the capability instead of being injected once for every
-     * device. A phone keeps its native cursors and affordances; a hybrid
-     * machine gets the overlay back the moment a mouse appears.
-     */
-    let styleEl: HTMLStyleElement | null = null;
-    const applyCursorSheet = (on: boolean) => {
-      if (on && hideNativeCursor) {
-        if (!styleEl) {
-          styleEl = document.createElement("style");
-          styleEl.dataset.customCursor = "";
-          styleEl.textContent = NATIVE_CURSOR_CSS;
-          document.head.appendChild(styleEl);
-        }
-        return;
-      }
-      styleEl?.remove();
-      styleEl = null;
-    };
-    applyCursorSheet(enabled);
-
     // ---- events ----------------------------------------------------------
     const onPointerMove = (event: PointerEvent) => {
       if (!enabled) return;
@@ -514,7 +457,7 @@ export function CustomCursor({
       pointer.y = event.clientY;
 
       const dist = Math.hypot(dx, dy);
-      if (dist > 0.5) {
+      if (hasPointer && dist > 0.5) {
         const instant = dist / dt;
         speed = speed * 0.55 + instant * 0.45;
         moveAngle = Math.atan2(dy, dx);
@@ -525,34 +468,18 @@ export function CustomCursor({
         ringPos.x = pointer.x;
         ringPos.y = pointer.y;
         angle = moveAngle;
-        dot.style.opacity = "1";
         ring.style.opacity = "1";
-        ensureCanvas();
       }
-
-      // The dot is pinned to the pointer, so it is written straight from the
-      // event: no frame of latency, and it keeps tracking while the trail loop
-      // is parked.
-      dot.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0) translate(-50%, -50%)`;
 
       wake();
     };
 
     const onPointerLeave = () => {
-      dot.style.opacity = "0";
       ring.style.opacity = "0";
-      // Snap the ring to the last known point so re-entering the window does
-      // not make it glide across the whole screen.
-      ringPos.x = pointer.x;
-      ringPos.y = pointer.y;
+      hasPointer = false;
+      particles.length = 0;
+      speed = stretch = emitAccumulator = 0;
       sleep();
-    };
-
-    const onPointerEnter = () => {
-      if (!hasPointer) return;
-      dot.style.opacity = "1";
-      ring.style.opacity = "1";
-      wake();
     };
 
     const onResize = () => {
@@ -561,23 +488,9 @@ export function CustomCursor({
     };
 
     const onPointerCapabilityChange = () => {
-      enabled = finePointer.matches;
+      enabled = finePointer.matches && !reducedMotion.matches;
       container.style.display = enabled ? "" : "none";
-      applyCursorSheet(enabled);
-      if (!enabled) {
-        dot.style.opacity = "0";
-        ring.style.opacity = "0";
-        sleep();
-      }
-    };
-
-    const onMotionChange = () => {
-      still = reducedMotion.matches;
-      if (still) {
-        particles.length = 0;
-        emitAccumulator = 0;
-      }
-      wake();
+      if (!enabled) onPointerLeave();
     };
 
     // The handlers bail out immediately when the device has no fine pointer, so
@@ -585,24 +498,20 @@ export function CustomCursor({
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("resize", onResize);
     document.addEventListener("pointerleave", onPointerLeave);
-    document.addEventListener("pointerenter", onPointerEnter);
 
     finePointer.addEventListener("change", onPointerCapabilityChange);
-    reducedMotion.addEventListener("change", onMotionChange);
+    reducedMotion.addEventListener("change", onPointerCapabilityChange);
 
     return () => {
       sleep();
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("pointerleave", onPointerLeave);
-      document.removeEventListener("pointerenter", onPointerEnter);
       finePointer.removeEventListener("change", onPointerCapabilityChange);
-      reducedMotion.removeEventListener("change", onMotionChange);
-      styleEl?.remove();
-      styleEl = null;
+      reducedMotion.removeEventListener("change", onPointerCapabilityChange);
       canvas?.remove();
     };
-  }, [hideNativeCursor, sprinkles]);
+  }, [sprinkles]);
 
   return (
     <div
@@ -623,19 +532,6 @@ export function CustomCursor({
           opacity: 0,
           transition:
             "width 400ms var(--ease-craft, ease-out), height 400ms var(--ease-craft, ease-out), border-radius 400ms var(--ease-craft, ease-out), background-color 320ms ease, border-color 320ms ease, box-shadow 320ms ease",
-        }}
-      />
-      <div
-        ref={dotRef}
-        className="absolute top-0 left-0 rounded-full"
-        style={{
-          width: DOT_SIZE,
-          height: DOT_SIZE,
-          borderRadius: "50%",
-          backgroundColor: DOT_COLOR,
-          opacity: 0,
-          transition:
-            "width 400ms var(--ease-craft, ease-out), height 400ms var(--ease-craft, ease-out), border-radius 400ms var(--ease-craft, ease-out), background-color 320ms ease, opacity 160ms ease",
         }}
       />
     </div>

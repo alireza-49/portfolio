@@ -1,5 +1,7 @@
 "use client";
 
+import { useHomeReducedMotion } from "@/components/home-motion/motion-provider";
+
 import {
   createContext,
   useCallback,
@@ -18,7 +20,6 @@ import {
   useInView,
   useMotionValue,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -104,7 +105,7 @@ export function ScrollSection({
  */
 export function ScrollChapter({ word }: { word: string }) {
   const section = useSectionScroll();
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const fallback = useMotionValue(0.5);
   const source = section?.smooth ?? fallback;
 
@@ -133,7 +134,7 @@ export function ScrollChapter({ word }: { word: string }) {
  */
 export function ScrollPlate({ className }: { className?: string }) {
   const section = useSectionScroll();
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const fallback = useMotionValue(0.5);
   const source = section?.smooth ?? fallback;
 
@@ -154,7 +155,7 @@ export function ScrollPlate({ className }: { className?: string }) {
  */
 export function ScrollRule({ variant = "top" }: { variant?: "top" | "reg" }) {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const inView = useInView(ref, { once: true, amount: 0.1 });
 
   if (variant === "reg") {
@@ -182,7 +183,7 @@ export function ScrollRule({ variant = "top" }: { variant?: "top" | "reg" }) {
       ref={ref}
       aria-hidden
       className="press-rule"
-      initial={reduce ? { scaleX: 1 } : { scaleX: 0 }}
+      initial={{ scaleX: 0 }}
       animate={inView || reduce ? { scaleX: 1 } : undefined}
       transition={{ duration: 0.6, ease: EASE_OUT_PRINT }}
     />
@@ -222,7 +223,7 @@ export function ScrollCard({
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const inView = useInView(ref, { once: true, amount: 0.05 });
 
   const xFrom = variant === "tilt-odd" ? 32 : variant === "tilt-even" ? -32 : 0;
@@ -254,28 +255,22 @@ export function ScrollCard({
   return (
     <m.div
       ref={ref}
-      className={className}
-      initial={
-        reduce
-          ? REST_CARD_STYLE
-          : {
-              x: xFrom,
-              y: yFrom,
-              rotate: rotateFrom,
-              scale: scaleFrom,
-              opacity: 0.86,
-            }
-      }
+      className={cn("press-card", className)}
+      initial={false}
       animate={
-        inView || reduce
+        inView && !reduce
           ? {
-              ...REST_CARD_STYLE,
+              x: [xFrom, 0],
+              y: [yFrom, 0],
+              rotate: [rotateFrom, 0],
+              scale: [scaleFrom, 1],
+              opacity: [0.86, 1],
               transition: {
                 ...CARD_SPRING,
                 delay: Math.min(0.08, delay * 0.06),
               },
             }
-          : undefined
+          : REST_CARD_STYLE
       }
       whileTap={
         interactive && !reduce
@@ -317,7 +312,7 @@ function DriftLayer({
   children?: ReactNode;
   elementRef?: Ref<HTMLDivElement>;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const y = useTransform(source, [0, 1], yRange);
   const x = useTransform(source, [0, 1], xRange);
   const rotate = useTransform(source, [0, 1], rotateRange);
@@ -421,7 +416,7 @@ export function ScrollShotWindow({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const inView = useInView(ref, { once: true, amount: 0.1 });
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -482,7 +477,7 @@ export function ScrollStamp({
   rotate?: number;
 }) {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const inView = useInView(ref, { once: true, amount: 0.1 });
 
   return (
@@ -520,7 +515,7 @@ export function ScrollPop({
   as?: "div" | "li" | "span";
 }) {
   const ref = useRef<HTMLElement | null>(null);
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const inView = useInView(ref, { once: true, amount: 0.1 });
   const Tag = as === "li" ? m.li : as === "span" ? m.span : m.div;
 
@@ -553,14 +548,14 @@ export function ScrollPop({
  */
 export function ScrollInvoiceGauge() {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const inView = useInView(ref, { once: true, amount: 0.15 });
 
   return (
     <span ref={ref} aria-hidden className="press-gauge">
       <m.span
         className="press-gauge__fill"
-        initial={reduce ? { scaleY: 1 } : { scaleY: 0 }}
+        initial={{ scaleY: 0 }}
         animate={inView || reduce ? { scaleY: 1 } : undefined}
         transition={{ duration: 0.7, ease: EASE_OUT_PRINT }}
       />
@@ -570,7 +565,7 @@ export function ScrollInvoiceGauge() {
 
 export function ScrollHighlightInk({ pulseKey }: { pulseKey: string | number }) {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const inView = useInView(ref, { once: true, amount: 0.15 });
 
   return (
@@ -619,7 +614,7 @@ export function TapInkBurst({
   as?: "div" | "span";
   disabled?: boolean;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const [dots, setDots] = useState<TapDot[]>([]);
   const nextId = useRef(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -714,7 +709,7 @@ export function AnimatedPersianNumber({
   const numeric = Number(value);
   const safeTarget = Number.isFinite(numeric) ? numeric : 0;
   const hasDecimal = !Number.isInteger(safeTarget);
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const spring = useSpring(safeTarget, { stiffness: 180, damping: 24 });
   const popScale = useMotionValue(1);
   const [display, setDisplay] = useState<number>(safeTarget);

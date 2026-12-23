@@ -26,10 +26,27 @@
    invisible is an entrance a phone misses entirely.
    ========================================================================== */
 
+/* Depth inputs belong to the moving layer alone. Inheriting them forces
+   the browser to restyle every word and spec-sheet cell on every frame. */
+@property --hero-px {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --hero-py {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --hero-sy {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 .hero-stage {
-  --hero-px: 0;
-  --hero-py: 0;
-  --hero-sy: 0;
   isolation: isolate;
 }
 
@@ -52,7 +69,7 @@
   transition: transform 0.22s var(--ease-craft);
 }
 
-/* Dotted registration bed, nudged by the pointer so the paper has depth. */
+/* Keep full-width paper and text layers still during pointer movement. */
 .hero-grid {
   position: absolute;
   inset: -0.25rem;
@@ -63,8 +80,8 @@
   background-size: 1.25rem 1.25rem;
   background-position: 0 0;
   transform: translate3d(
-    calc(var(--hero-px) * 2px),
-    calc((var(--hero-py) * 2px) + (var(--hero-sy) * -6px)),
+    0,
+    calc(var(--hero-sy) * -6px),
     0
   );
   transition: transform 0.22s var(--ease-craft);
@@ -299,17 +316,13 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
   background-size: 11.25rem 11.25rem;
   opacity: 0.045;
-  /* Parallax lives on `translate` so it composes with the paint above. */
-  translate: calc(var(--hero-px) * -6px)
-    calc((var(--hero-py) * -4px) + (var(--hero-sy) * 10px));
-  transition: translate 0.22s var(--ease-craft);
 }
 
 /* ----------------------------------------------------------------- the type */
 
 .hero-copy {
   transform: translate3d(
-      calc(var(--hero-px) * 5px),
+      0,
       calc(var(--hero-sy) * -44px),
       0
     )
@@ -318,7 +331,7 @@
 
 .hero-sheet-drift {
   transform: translate3d(
-      calc(var(--hero-px) * -9px),
+      0,
       calc(var(--hero-sy) * -64px),
       0
     )
