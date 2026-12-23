@@ -177,21 +177,21 @@ export function HeroSection() {
    * On a phone the spec sheet lives below the fold, so its print run (gauge,
    * vitals, plan bars, barcode, stamp) would play to an empty screen. It holds
    * its pre-press frame until the sheet is actually in view, then prints —
-   * `hero.css` pauses those animations below `lg` and this flips the flag that
+   * `hero.css` pauses those animations below 48rem and this flips the flag that
    * lets them run. A desktop never pauses them: the sheet is already on screen.
    */
   useEffect(() => {
     const sheet = sheetRef.current;
     if (!sheet) return;
-    if (!window.matchMedia("(max-width: 47.99rem)").matches) return;
 
+// A wide viewport can rotate into the paused mobile layout after mount.
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries[entries.length - 1]?.isIntersecting) return;
         sheet.dataset.print = "in";
         io.disconnect();
       },
-      { threshold: 0.2 },
+      { threshold: 0 },
     );
     io.observe(sheet);
     return () => io.disconnect();

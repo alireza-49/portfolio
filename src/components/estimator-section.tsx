@@ -1,7 +1,9 @@
 "use client";
 
+import { useHomeReducedMotion } from "@/components/home-motion/motion-provider";
+
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import { AnimatePresence, m, useInView, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useInView } from "motion/react";
 import { ArrowDown } from "lucide-react";
 import { cn } from "cn";
 import { Card } from "@/components/ui/card";
@@ -76,7 +78,7 @@ const POP_TWEEN = {
 };
 
 export function EstimatorSection({ config }: { config: EstimatorConfig }) {
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const configRef = useRef<HTMLDivElement | null>(null);
   const invoiceRef = useRef<HTMLDivElement | null>(null);
   const configInView = useInView(configRef, { amount: 0.15 });

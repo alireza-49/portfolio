@@ -1,7 +1,8 @@
 "use client";
 
+import { useHomeReducedMotion } from "@/components/home-motion/motion-provider";
 import { useEffect, useState } from "react";
-import { AnimatePresence, m, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { AnimatePresence, m, useScroll, useSpring } from "motion/react";
 import { Coffee, Menu } from "lucide-react";
 import Link from "next/link";
 import { BrandMarkButton } from "@/components/brand-mark";
@@ -44,7 +45,7 @@ const CHAPTERS = [
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [chapter, setChapter] = useState<string | null>(null);
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 180,

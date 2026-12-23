@@ -1,7 +1,9 @@
 "use client";
 
+import { useHomeReducedMotion } from "@/components/home-motion/motion-provider";
+
 import { Fragment, useRef } from "react";
-import { m, useInView, useReducedMotion } from "motion/react";
+import { m, useInView } from "motion/react";
 
 const EASE_OUT_PRINT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const WORD_REST = { y: 0, rotate: 0, scale: 1, opacity: 1 } as const;
@@ -23,15 +25,11 @@ function KineticWord({
     <m.span
       aria-hidden
       className="press-word inline-block"
-      initial={
-        reduce
-          ? WORD_REST
-          : { y: 14, rotate: tilt, scale: 1.08, opacity: 0.5 }
-      }
+initial={reduce ? false : { y: 14, rotate: tilt, scale: 1.08, opacity: 0.5 }}
       animate={inView || reduce ? WORD_REST : undefined}
       transition={{
-        duration: 0.5,
-        delay: Math.min(0.32, index * 0.035),
+        duration: reduce ? 0 : 0.5,
+        delay: reduce ? 0 : Math.min(0.32, index * 0.035),
         ease: EASE_OUT_PRINT,
       }}
     >
@@ -60,7 +58,7 @@ export function PrintedHeading({
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const inView = useInView(ref, { once: true, amount: 0.08 });
   const words = text.split(/\s+/).filter(Boolean);
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useHomeReducedMotion } from "@/components/home-motion/motion-provider";
 import {
   useEffect,
   useMemo,
@@ -19,7 +20,7 @@ import {
   Phone,
   Send,
 } from "lucide-react";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { cn } from "cn";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -130,7 +131,7 @@ const STUDIO_BADGE_LABEL: Record<StudioThemeStatus | "delegated", string> = {
 
 export function ContactSection() {
   const router = useRouter();
-  const reduce = useReducedMotion();
+  const reduce = useHomeReducedMotion();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState("");
